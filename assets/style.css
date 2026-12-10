@@ -114,6 +114,7 @@ td.actions > * { margin-left: .3rem; }
 .alerte { padding: .85rem 1rem; border-radius: 12px; margin-bottom: 1.2rem; }
 .alerte.succes { background: #eaf6ef; color: var(--succes); border: 1px solid #bfe3cd; }
 .alerte.erreur { background: #fdeeed; color: var(--danger); border: 1px solid #f5c6c2; }
+.alerte.attention { background: #fdf6e3; color: #7a5b0c; border: 1px solid #f0dc9e; }
 
 /* ---- Connexion / installation ---- */
 body.centre { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 1rem;
