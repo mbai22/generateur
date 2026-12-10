@@ -174,6 +174,17 @@ function migrations_uniques(): void
         $pdo->prepare('UPDATE attestations SET nom = ? WHERE nom = ?')->execute(['MAHAMAT IBNI MAHAMAT', 'MAHAMT IBNI MAHAMAT']);
         noter_migration($noter, ['correction-mahamat-ibni', date('Y-m-d H:i:s')]);
     }
+
+    // Décembre 2026 : promotion Armée de l'Air / ONAPE lancée le 02/03/2026, 3 mois de formation.
+    if (!in_array('dates-promo-mars-2026', $faites, true)) {
+        $debut = '2026-03-02';
+        $fin = (new DateTimeImmutable($debut))->modify('+3 months')->format('Y-m-d');   // 2026-06-02
+        $st = $pdo->prepare("UPDATE lots SET date_debut = ?, date_fin = ?, duree = '3 mois' WHERE partenaire IN (?, ?)");
+        $st->execute([$debut, $fin, "Armée de l'Air", 'ONAPE']);
+        journaliser('lot_dates_groupees', $st->rowCount() . " lot(s) Armée de l'Air / ONAPE — du 02/03/2026 au "
+            . date('d/m/Y', strtotime($fin)) . ' (3 mois)', 'système');
+        noter_migration($noter, ['dates-promo-mars-2026', date('Y-m-d H:i:s')]);
+    }
 }
 
 /* ------------------------------------------------------------------ */
