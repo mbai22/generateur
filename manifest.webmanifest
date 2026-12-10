@@ -1,0 +1,21 @@
+{
+  "name": "M2E Attestations",
+  "short_name": "M2E",
+  "description": "Attestations de fin de formation — M2E École Polytechnique",
+  "lang": "fr",
+  "start_url": "index.php",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#083a55",
+  "theme_color": "#083a55",
+  "icons": [
+    { "src": "assets/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icone-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Générer des attestations", "short_name": "Générer", "url": "generer.php", "icons": [{ "src": "assets/icone-192.png", "sizes": "192x192" }] },
+    { "name": "Historique", "url": "historique.php", "icons": [{ "src": "assets/icone-192.png", "sizes": "192x192" }] }
+  ]
+}

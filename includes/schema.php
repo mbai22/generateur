@@ -191,6 +191,17 @@ function migrations_uniques(): void
             . date('d/m/Y', strtotime($fin)) . ' (3 mois)', 'système');
         noter_migration($noter, ['dates-promo-mars-2026', date('Y-m-d H:i:s')]);
     }
+
+    // Décembre 2026 : lot « Électricité bâtiment » généré à la main, rattaché à la même promotion (début manquant).
+    if (!in_array('dates-electricite-mars-2026', $faites, true)) {
+        $st = $pdo->prepare("UPDATE lots SET date_debut = '2026-03-02', date_fin = '2026-06-02', duree = '3 mois'
+                             WHERE formation = ? AND date_debut IS NULL AND (partenaire IS NULL OR partenaire = '')");
+        $st->execute(['Électricité bâtiment']);
+        if ($st->rowCount()) {
+            journaliser('lot_dates_groupees', $st->rowCount() . ' lot(s) Électricité bâtiment — du 02/03/2026 au 02/06/2026 (3 mois)', 'système');
+        }
+        noter_migration($noter, ['dates-electricite-mars-2026', date('Y-m-d H:i:s')]);
+    }
 }
 
 /* ------------------------------------------------------------------ */

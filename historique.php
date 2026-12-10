@@ -78,7 +78,10 @@ $filtres = array_filter(['q' => $q, 'partenaire' => $partenaire, 'etat' => $etat
 page('Historique', 'historique', function () use ($lots, $q, $partenaire, $etat, $apprenants, $partenaires, $filtres) { ?>
     <div class="titre-page">
         <h1>Historique</h1>
-        <a class="btn secondaire" href="export.php?<?= e(http_build_query($filtres)) ?>">Exporter vers Excel</a>
+        <div class="boutons">
+            <a class="btn secondaire" href="registre.php?<?= e(http_build_query($filtres)) ?>" target="_blank">Registre PDF</a>
+            <a class="btn secondaire" href="export.php?<?= e(http_build_query($filtres)) ?>">Exporter vers Excel</a>
+        </div>
     </div>
     <form class="recherche" method="get">
         <input type="search" name="q" aria-label="Rechercher dans l'historique" value="<?= e($q) ?>" placeholder="Formation, partenaire, participant ou n° d'attestation…">
@@ -142,6 +145,10 @@ page('Historique', 'historique', function () use ($lots, $q, $partenaire, $etat,
                 <?php endforeach; ?>
                 </tbody>
             </table>
+            </div>
+
+            <div class="boutons coches">
+                <button class="btn secondaire" type="submit" formaction="registre.php" formtarget="_blank" formnovalidate>Registre PDF des lots cochés</button>
             </div>
 
             <fieldset class="dates-groupees">

@@ -52,9 +52,15 @@ function entete_html(string $titre): void
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <meta name="description" content="Génération des attestations de fin de formation — <?= e($CONFIG['organisme']) ?>">
-    <meta name="theme-color" content="#0f3048">
+    <meta name="theme-color" content="#083a55">
     <title><?= e($titre) ?> · <?= e($CONFIG['app_nom']) ?></title>
     <link rel="icon" href="<?= ressource('assets/favicon.svg') ?>" type="image/svg+xml">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="<?= ressource('assets/apple-touch-icon.png') ?>">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="M2E">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <link rel="stylesheet" href="<?= ressource('assets/style.css') ?>">
     <script src="<?= ressource('assets/app.js') ?>" defer></script>
 </head>

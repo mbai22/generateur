@@ -91,3 +91,8 @@ document.querySelectorAll('table').forEach(function (table) {
 document.querySelectorAll('.m-menu').forEach(function (menu) {
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { menu.open = false; } });
 });
+
+// Application installable : enregistre le service (cache des fichiers statiques, page hors connexion).
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+}

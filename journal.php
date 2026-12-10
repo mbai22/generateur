@@ -20,6 +20,7 @@ const LIBELLES_JOURNAL = [
     'statut'                   => 'Statut changé',
     'impression'               => 'Impression',
     'export'                   => 'Export Excel',
+    'registre'                 => 'Registre imprimé',
     'sauvegarde'               => 'Sauvegarde',
     'utilisateur_cree'         => 'Compte créé',
     'utilisateur_role'         => 'Rôle changé',

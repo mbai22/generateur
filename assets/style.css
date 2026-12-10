@@ -542,3 +542,4 @@ fieldset legend { font-weight: 700; padding: 0 .4rem; color: var(--bleu-nuit); }
     .titre-page h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     .titre-page { align-items: center; }
 }
+.boutons.coches { margin-top: 1rem; }

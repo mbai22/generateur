@@ -197,6 +197,7 @@ page($lot['formation'], 'historique', function () use ($lot, $attestations, $mod
             <a class="btn" href="imprimer.php?lot=<?= (int) $lot['id'] ?>" target="_blank">Imprimer (<?= $valables ?>)</a>
             <a class="btn secondaire" href="imprimer.php?lot=<?= (int) $lot['id'] ?>&amp;telecharger=1" target="_blank">Télécharger le PDF</a>
             <a class="btn secondaire" href="export.php?lot=<?= (int) $lot['id'] ?>">Excel</a>
+            <a class="btn secondaire" href="registre.php?lot=<?= (int) $lot['id'] ?>" target="_blank">Registre PDF</a>
         </div>
     </div>
 

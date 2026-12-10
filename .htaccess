@@ -19,6 +19,10 @@ ErrorDocument 403 /404.php
     <FilesMatch "\.(css|js|svg|png|jpe?g|webp|woff2?)$">
         Header set Cache-Control "public, max-age=604800"
     </FilesMatch>
+    # Service de l'application installée : toujours revérifié, pour que les mises à jour arrivent vite.
+    <Files "sw.js">
+        Header set Cache-Control "no-cache"
+    </Files>
 </IfModule>
 
 <IfModule mod_deflate.c>
@@ -26,4 +30,5 @@ ErrorDocument 403 /404.php
 </IfModule>
 
 AddType image/svg+xml .svg
+AddType application/manifest+json .webmanifest
 AddDefaultCharset UTF-8
