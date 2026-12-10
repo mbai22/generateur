@@ -176,6 +176,7 @@ function exiger_connexion(): void
     }
     migrer_modeles();
     migrer_jetons();
+    migrations_uniques();
 }
 
 /** Jeton aléatoire et imprévisible qui identifie une attestation dans son code QR (64 bits). */

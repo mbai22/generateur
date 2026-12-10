@@ -127,7 +127,41 @@ function formations_m2e(): array
                               "Gestion des pentes et de l'évacuation des eaux"]],
         ['Électricité bâtiment', '3 mois', ["Bases de l'électricité", "Circuits d'éclairage", 'Câblage',
                                             'Protections électriques', 'Règles essentielles de sécurité']],
+        ['Froid et climatisation', '3 mois', ['Principes du froid et cycle frigorifique', 'Installation de climatiseurs',
+                                              'Raccordements frigorifiques et électriques', 'Mise en service et charge en fluide',
+                                              'Entretien et dépannage']],
+        ['Plomberie sanitaire', '3 mois', ['Lecture de plans de plomberie', 'Pose de canalisations (PVC, PPR, cuivre)',
+                                           "Installation d'appareils sanitaires", "Réseaux d'évacuation",
+                                           'Recherche et réparation de fuites']],
     ];
+}
+
+/**
+ * Migrations à exécuter une seule fois : chacune est notée dans la table « migrations »,
+ * pour ne jamais recréer ce que l'utilisateur a supprimé ensuite.
+ */
+function migrations_uniques(): void
+{
+    $pdo = db();
+    $pdo->exec('CREATE TABLE IF NOT EXISTS migrations (nom VARCHAR(100) NOT NULL PRIMARY KEY, faite_le DATETIME NOT NULL)');
+    $faites = $pdo->query('SELECT nom FROM migrations')->fetchAll(PDO::FETCH_COLUMN);
+    $noter = $pdo->prepare('INSERT INTO migrations (nom, faite_le) VALUES (?, ?)');
+
+    // Décembre 2026 : formations Froid et climatisation, Plomberie sanitaire (étudiants de l'Armée de l'Air).
+    if (!in_array('formations-froid-plomberie', $faites, true)) {
+        $existe = $pdo->prepare('SELECT COUNT(*) FROM formations WHERE nom = ?');
+        $ins = $pdo->prepare('INSERT INTO formations (nom, duree, competences, actif, cree_le) VALUES (?,?,?,1,?)');
+        foreach (formations_m2e() as [$nom, $duree, $competences]) {
+            if (!in_array($nom, ['Froid et climatisation', 'Plomberie sanitaire'], true)) {
+                continue;
+            }
+            $existe->execute([$nom]);
+            if (!$existe->fetchColumn()) {
+                $ins->execute([$nom, $duree, implode("\n", $competences), date('Y-m-d H:i:s')]);
+            }
+        }
+        $noter->execute(['formations-froid-plomberie', date('Y-m-d H:i:s')]);
+    }
 }
 
 /* ------------------------------------------------------------------ */
