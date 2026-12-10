@@ -307,3 +307,89 @@ function modele_vagues_css(): string
 .vg-numero { position:absolute; right:24mm; bottom:10mm; font-size:7.5pt; color:#999; letter-spacing:0.3mm; }
 CSS;
 }
+
+/* ------------------------------------------------------------------ */
+/* « Cadre bleu nuit » : cadre sombre, filet or à coins échancrés      */
+/* ------------------------------------------------------------------ */
+
+function modele_cadre_html(): string
+{
+    // Papier : 279 × 192 mm (cadre de 9 mm). Filet or à 5 mm du bord, coins échancrés en quart de cercle.
+    $w = 279; $h = 192; $i = 5; $r = 13;
+    $filet = "M" . ($i + $r) . " $i H" . ($w - $i - $r) . " A$r $r 0 0 0 " . ($w - $i) . ' ' . ($i + $r)
+           . ' V' . ($h - $i - $r) . " A$r $r 0 0 0 " . ($w - $i - $r) . ' ' . ($h - $i)
+           . ' H' . ($i + $r) . " A$r $r 0 0 0 $i " . ($h - $i - $r)
+           . ' V' . ($i + $r) . " A$r $r 0 0 0 " . ($i + $r) . " $i Z";
+    $coins = '';
+    foreach ([[0, 0], [$w, 0], [$w, $h], [0, $h]] as [$x, $y]) {
+        $coins .= "<circle cx=\"$x\" cy=\"$y\" r=\"14\" fill=\"#232c66\"/>";
+    }
+    $points = '';
+    foreach ([[$i + 4, $i + 4], [$w - $i - 4, $i + 4], [$w - $i - 4, $h - $i - 4], [$i + 4, $h - $i - 4]] as [$x, $y]) {
+        $points .= "<circle cx=\"$x\" cy=\"$y\" r=\"1\" fill=\"#c9a24a\"/>";
+    }
+    $texte = str_replace('la formation organisée', 'la formation professionnelle en <b>{{formation}}</b> organisée', TEXTE_ATTESTATION);
+    return <<<HTML
+<!-- m2e-cadre:v2 -->
+<div class="cn">
+  <div class="cn-papier">
+    <svg class="cn-deco" viewBox="0 0 $w $h" preserveAspectRatio="none" aria-hidden="true">
+      $coins
+      <path d="$filet" fill="none" stroke="#c9a24a" stroke-width="0.6"/>
+      $points
+    </svg>
+
+    <div class="cn-contenu">
+      <img class="cn-logo" src="assets/logo-m2e.png" alt="M2E École Polytechnique">
+      <div class="cn-titre">Attestation de fin de formation</div>
+      <div class="cn-certifions">Nous certifions par la présente que</div>
+      <div class="cn-nom">{{nom_titre}}</div>
+      <p class="cn-texte">$texte</p>
+    </div>
+
+    <div class="cn-signature g"><b>{{directeur}}</b><span>Directeur Général</span></div>
+    <div class="cn-sceau">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="47" fill="#fbf6e8" stroke="#c9a24a" stroke-width="1.6"/>
+        <circle cx="50" cy="50" r="40" fill="none" stroke="#c9a24a" stroke-width="0.6" stroke-dasharray="1.6 1.6"/>
+        <text x="50" y="38" text-anchor="middle" font-size="8" fill="#c9a24a">★ ★ ★</text>
+        <text x="50" y="60" text-anchor="middle" font-family="Montserrat, Arial, sans-serif" font-weight="800" font-size="17" fill="#232c66">{{annee}}</text>
+        <text x="50" y="73" text-anchor="middle" font-family="Montserrat, Arial, sans-serif" font-weight="600" font-size="6" letter-spacing="0.8" fill="#a88a3c">PROMOTION</text>
+      </svg>
+    </div>
+    <div class="cn-signature d"><b>Fait à {{lieu_delivrance}}</b><span>le {{date_delivrance}}</span></div>
+    {{#qr}}<div class="cn-qr">{{qr}}</div>{{/qr}}
+
+    <div class="cn-pied g">Identifiant : {{numero}}</div>
+    <div class="cn-pied d">Date de délivrance : {{date_delivrance}}</div>
+  </div>
+</div>
+HTML;
+}
+
+function modele_cadre_css(): string
+{
+    return <<<'CSS'
+.cn { position:absolute; inset:0; background:#232c66; padding:9mm; }
+.cn-papier { position:relative; width:100%; height:100%; background:#fffdf8; overflow:hidden; color:#232c66; font-family:'Montserrat', Arial, sans-serif; }
+.cn-deco { position:absolute; inset:0; width:100%; height:100%; }
+.cn-contenu { position:absolute; left:30mm; right:30mm; top:13mm; text-align:center; }
+.cn-logo { width:32mm; display:block; margin:0 auto; }
+.cn-titre { font-family:'Cormorant Garamond', Georgia, serif; font-weight:500; font-size:31pt; line-height:1.1; margin-top:5mm; }
+.cn-certifions { font-size:7.5pt; font-weight:600; letter-spacing:0.8mm; text-transform:uppercase; color:#b08f3e; margin-top:4mm; }
+.cn-nom { font-family:'Great Vibes', cursive; font-size:40pt; line-height:1.2; margin:3mm auto 0; padding-bottom:1mm; width:150mm; border-bottom:0.4mm solid #c9a24a; }
+.cn-texte { font-size:9.3pt; line-height:1.55; color:#3c4466; margin:4mm auto 0; max-width:180mm; }
+.cn-signature { position:absolute; bottom:24mm; width:58mm; text-align:center; font-size:7.5pt; text-transform:uppercase; letter-spacing:0.3mm; }
+.cn-signature b { display:block; min-height:7mm; font-size:8.5pt; font-weight:800; border-bottom:0.35mm solid #c9a24a; padding-bottom:1.2mm; margin-bottom:1.3mm; }
+.cn-signature span { color:#6b7393; }
+.cn-signature.g { left:42mm; }
+.cn-signature.d { right:42mm; }
+.cn-sceau { position:absolute; left:50%; bottom:18mm; width:26mm; margin-left:-13mm; }
+.cn-sceau svg { display:block; width:100%; height:auto; }
+.cn-qr { position:absolute; right:17mm; bottom:21mm; width:17mm; }
+.cn-qr svg { display:block; width:17mm; height:17mm; }
+.cn-pied { position:absolute; bottom:10mm; font-size:6.5pt; color:#6b7393; letter-spacing:0.3mm; }
+.cn-pied.g { left:20mm; }
+.cn-pied.d { right:20mm; }
+CSS;
+}

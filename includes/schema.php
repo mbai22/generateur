@@ -115,6 +115,7 @@ function modeles_m2e(): array
         'M2E – Triangles orange'       => [modele_triangles_html(), modele_triangles_css()],
         'M2E – Bandeau gris et or'     => [modele_gris_or_html(), modele_gris_or_css()],
         'M2E – Vagues'                 => [modele_vagues_html(), modele_vagues_css()],
+        'M2E – Cadre bleu nuit'        => [modele_cadre_html(), modele_cadre_css()],
     ];
 }
 
