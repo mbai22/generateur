@@ -23,7 +23,7 @@ if (isset($_GET['modele'])) {
         'competences' => "Construction des murs\nRéalisation des fondations\nPréparation du béton\nLecture de plans simples\nRespect des normes de sécurité",
         'formateur' => '', 'date_delivrance' => date('Y-m-d'), 'lieu_delivrance' => "N'Djamena",
     ];
-    $attestations = [['nom' => 'Jean-Baptiste EXEMPLE', 'mention' => 'Très bien', 'numero' => numero_attestation(1, date('Y-m-d')), 'jeton' => 'apercu']];
+    $attestations = [['nom' => 'ABAKAR MAHAMAT EXEMPLE', 'mention' => 'Très bien', 'numero' => numero_attestation(1, date('Y-m-d')), 'jeton' => 'apercu']];
     $titre = 'Aperçu – ' . ($modele['nom'] ?? '');
 } else {
     if (isset($_GET['id'])) {

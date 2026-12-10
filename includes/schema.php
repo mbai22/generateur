@@ -99,6 +99,7 @@ function creer_table_tentatives(PDO $pdo, bool $mysql): void
 }
 
 require_once __DIR__ . '/modeles_m2e.php';
+require_once __DIR__ . '/modeles_m2e_2.php';
 
 /**
  * Modèles M2E fournis avec l'application : nom => [html, css].
@@ -110,6 +111,10 @@ function modeles_m2e(): array
         'M2E – Attestation officielle' => [modele_m2e_html(), modele_m2e_css()],
         'M2E – Bandeau bleu'           => [modele_bleu_html(), modele_bleu_css()],
         'M2E – Élégance or'            => [modele_or_html(), modele_or_css()],
+        'M2E – Moderne bleu'           => [modele_moderne_html(), modele_moderne_css()],
+        'M2E – Triangles orange'       => [modele_triangles_html(), modele_triangles_css()],
+        'M2E – Bandeau gris et or'     => [modele_gris_or_html(), modele_gris_or_css()],
+        'M2E – Vagues'                 => [modele_vagues_html(), modele_vagues_css()],
     ];
 }
 

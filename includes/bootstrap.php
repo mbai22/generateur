@@ -297,6 +297,7 @@ function variables_modele(): array
 {
     return [
         'nom'             => 'Nom complet du participant',
+        'nom_titre'       => 'Nom en minuscules accentuées (« Jean Dupont »), pour les écritures manuscrites',
         'formation'       => 'Intitulé de la formation',
         'date_debut'      => 'Date de début (ex. 2 décembre 2026)',
         'date_fin'        => 'Date de fin',
@@ -339,6 +340,7 @@ function valeurs_attestation(array $lot, array $attestation): array
     global $CONFIG;
     return [
         'nom'             => $attestation['nom'],
+        'nom_titre'       => mb_convert_case(mb_strtolower((string) $attestation['nom']), MB_CASE_TITLE),
         'numero'          => $attestation['numero'],
         'qr'              => empty($attestation['jeton']) ? '' : qr_svg(url_verification($attestation['jeton'])),
         'formation'       => $lot['formation'],
