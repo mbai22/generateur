@@ -1,7 +1,29 @@
-# Apache (Hostinger) : protections de base
+# Apache (Hostinger) : protections et performances
 Options -Indexes
 DirectoryIndex index.php
+ServerSignature Off
+ErrorDocument 404 /404.php
+ErrorDocument 403 /404.php
 
-<FilesMatch "^(config\.php|config\.example\.php|README\.md|\.git.*)$">
+<FilesMatch "^(config\.php|config\.example\.php|README\.md|\.git.*|.*\.(sqlite|log|bak|sql|md))$">
     Require all denied
 </FilesMatch>
+
+# La redirection HTTP -> HTTPS est assurée par le CDN Hostinger ; HSTS est envoyé par PHP.
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "same-origin"
+    Header always unset X-Powered-By
+    # Fichiers statiques : cache d une semaine (CSS et JS sont en plus versionnés par ?v=…)
+    <FilesMatch "\.(css|js|svg|png|jpe?g|webp|woff2?)$">
+        Header set Cache-Control "public, max-age=604800"
+    </FilesMatch>
+</IfModule>
+
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css application/javascript image/svg+xml
+</IfModule>
+
+AddType image/svg+xml .svg
+AddDefaultCharset UTF-8

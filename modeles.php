@@ -184,7 +184,7 @@ page('Modèles', 'modeles', function () use ($modeles, $edition) { ?>
                             <input type="hidden" name="id" value="<?= (int) $m['id'] ?>">
                             <button class="btn petit secondaire" name="action" value="dupliquer">Dupliquer</button>
                             <?php if (!$m['utilisations']): ?>
-                                <button class="btn petit danger" name="action" value="supprimer" onclick="return confirm('Supprimer ce modèle ?')">Supprimer</button>
+                                <button class="btn petit danger" name="action" value="supprimer" data-confirmer="Supprimer ce modèle ?">Supprimer</button>
                             <?php endif; ?>
                         </form>
                     </td>

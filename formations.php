@@ -107,7 +107,7 @@ page('Formations', 'formations', function () use ($formations, $edition) { ?>
                     <span>
                         <a class="btn petit secondaire" href="formations.php?edit=<?= (int) $f['id'] ?>">Modifier</a>
                         <?php if (!$f['nb']): ?>
-                        <form method="post" class="en-ligne" onsubmit="return confirm('Supprimer cette formation ?')">
+                        <form method="post" class="en-ligne" data-confirmer="Supprimer cette formation ?">
                             <?= csrf_champ() ?>
                             <input type="hidden" name="id" value="<?= (int) $f['id'] ?>">
                             <button class="btn petit danger" name="action" value="supprimer">Supprimer</button>

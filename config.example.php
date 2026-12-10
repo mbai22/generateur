@@ -27,4 +27,7 @@ return [
 
     // Préfixe des numéros d'attestation : ATT-2026-00001
     'prefixe_numero' => 'ATT',
+
+    // true uniquement en développement : affiche le détail des erreurs. Toujours false en production.
+    'debug'          => false,
 ];

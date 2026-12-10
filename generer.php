@@ -170,26 +170,4 @@ page('Générer des attestations', 'generer', function () use ($modeles, $format
         </section>
     </form>
 
-    <script>
-    (function () {
-        const zone = document.querySelector('textarea[name=participants]');
-        const compteur = document.getElementById('compteur');
-        function maj() {
-            const n = zone.value.split(/\r?\n/).filter(l => l.trim() !== '').length;
-            compteur.textContent = n + (n > 1 ? ' participants' : ' participant');
-        }
-        zone.addEventListener('input', maj);
-        maj();
-
-        // Choisir une formation du catalogue remplit l'intitulé, la durée et les modules.
-        document.querySelectorAll('input[name=formation_id]').forEach(radio => {
-            radio.addEventListener('change', () => {
-                if (!radio.value) return;
-                document.querySelector('input[name=formation]').value = radio.dataset.nom;
-                document.querySelector('input[name=duree]').value = radio.dataset.duree;
-                document.querySelector('textarea[name=competences]').value = radio.dataset.competences;
-            });
-        });
-    })();
-    </script>
 <?php });

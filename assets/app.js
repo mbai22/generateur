@@ -1,0 +1,51 @@
+/*
+ * Comportements de l'interface. Aucun script n'est écrit dans les pages :
+ * la politique de sécurité (CSP) n'autorise que les fichiers de ce site.
+ */
+(function () {
+    'use strict';
+
+    // Confirmation avant une action irréversible : <form data-confirmer="…"> ou <button data-confirmer="…">.
+    document.addEventListener('submit', function (e) {
+        var form = e.target;
+        var bouton = e.submitter;
+        var message = (bouton && bouton.dataset.confirmer) || form.dataset.confirmer;
+        if (message && !window.confirm(message)) {
+            e.preventDefault();
+        }
+    });
+
+    // Aperçus de modèles : une page A4 (1123 px) réduite à la largeur de sa carte.
+    var vignettes = document.querySelectorAll('.vignette');
+    if (vignettes.length && window.ResizeObserver) {
+        var ro = new ResizeObserver(function (entrees) {
+            entrees.forEach(function (en) {
+                en.target.style.setProperty('--echelle', en.contentRect.width / 1123);
+            });
+        });
+        vignettes.forEach(function (v) { ro.observe(v); });
+    }
+
+    // Formulaire de génération : compteur de participants.
+    var zone = document.querySelector('textarea[name=participants]');
+    var compteur = document.getElementById('compteur');
+    if (zone && compteur) {
+        var maj = function () {
+            var n = zone.value.split(/\r?\n/).filter(function (l) { return l.trim() !== ''; }).length;
+            compteur.textContent = n + (n > 1 ? ' participants' : ' participant');
+        };
+        zone.addEventListener('input', maj);
+        maj();
+    }
+
+    // Choisir une formation du catalogue remplit l'intitulé, la durée et les modules.
+    document.querySelectorAll('input[name=formation_id]').forEach(function (radio) {
+        radio.addEventListener('change', function () {
+            if (!radio.value) { return; }
+            var form = radio.form;
+            form.elements.formation.value = radio.dataset.nom;
+            form.elements.duree.value = radio.dataset.duree;
+            form.elements.competences.value = radio.dataset.competences;
+        });
+    });
+})();

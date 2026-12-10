@@ -25,6 +25,39 @@ function carte_modele(array $m, bool $coche, string $nom = 'modele_id'): string
         . '</label>';
 }
 
+/** URL d'un fichier statique avec sa date de modification : le navigateur peut le garder en cache sans risque. */
+function ressource(string $chemin): string
+{
+    $fichier = RACINE . '/' . $chemin;
+    return e($chemin) . (is_file($fichier) ? '?v=' . filemtime($fichier) : '');
+}
+
+/** <head> commun à toutes les pages. */
+function entete_html(string $titre): void
+{
+    global $CONFIG; ?>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="description" content="Génération des attestations de fin de formation — <?= e($CONFIG['organisme']) ?>">
+    <meta name="theme-color" content="#0f3048">
+    <title><?= e($titre) ?> · <?= e($CONFIG['app_nom']) ?></title>
+    <link rel="icon" href="<?= ressource('assets/favicon.svg') ?>" type="image/svg+xml">
+    <link rel="stylesheet" href="<?= ressource('assets/style.css') ?>">
+    <script src="<?= ressource('assets/app.js') ?>" defer></script>
+</head>
+<?php
+}
+
+function alerte_flash(?array $f): void
+{
+    if ($f) {
+        $role = $f['type'] === 'erreur' ? 'alert' : 'status';
+        echo '<div class="alerte ' . e($f['type']) . '" role="' . $role . '">' . e($f['message']) . '</div>';
+    }
+}
+
 function page(string $titre, string $actif, callable $contenu): void
 {
     global $CONFIG;
@@ -40,45 +73,33 @@ function page(string $titre, string $actif, callable $contenu): void
     ?>
 <!DOCTYPE html>
 <html lang="fr">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= e($titre) ?> · <?= e($CONFIG['app_nom']) ?></title>
-    <link rel="stylesheet" href="assets/style.css">
-</head>
+<?php entete_html($titre); ?>
 <body>
+<a class="lien-evitement" href="#contenu">Aller au contenu</a>
 <div class="app">
     <aside class="sidebar">
-        <a class="marque" href="index.php"><img src="assets/logo-m2e-blanc.png" alt="<?= e($CONFIG['organisme']) ?>"></a>
-        <div class="nav-titre">Navigation</div>
-        <nav>
+        <a class="marque" href="index.php"><img src="assets/logo-m2e-blanc.png" alt="<?= e($CONFIG['organisme']) ?> — tableau de bord" width="150" height="82"></a>
+        <div class="nav-titre" id="titre-nav">Navigation</div>
+        <nav aria-labelledby="titre-nav">
             <?php foreach ($menu as $lien => [$libelle, $cle]): ?>
-                <a href="<?= e($lien) ?>" class="<?= $cle === $actif ? 'actif' : '' ?>"><?= icone($cle) ?><span><?= e($libelle) ?></span></a>
+                <a href="<?= e($lien) ?>"<?= $cle === $actif ? ' class="actif" aria-current="page"' : '' ?>><?= icone($cle) ?><span><?= e($libelle) ?></span></a>
             <?php endforeach; ?>
         </nav>
         <div class="nav-titre">Compte</div>
         <div class="compte">
-            <span class="avatar"><?= e(mb_strtoupper(mb_substr($identifiant, 0, 1))) ?></span>
-            <span class="compte-nom"><?= e($identifiant) ?><small>Administrateur</small></span>
-            <a href="logout.php" title="Déconnexion" class="sortie">⏻</a>
+            <span class="avatar" aria-hidden="true"><?= e(mb_strtoupper(mb_substr($identifiant, 0, 1))) ?></span>
+            <a class="compte-nom<?= $actif === 'compte' ? ' actif' : '' ?>" href="compte.php"<?= $actif === 'compte' ? ' aria-current="page"' : '' ?>><?= e($identifiant) ?><small>Mon compte</small></a>
+            <form method="post" action="logout.php" class="en-ligne">
+                <?= csrf_champ() ?>
+                <button type="submit" class="sortie" title="Se déconnecter" aria-label="Se déconnecter">⏻</button>
+            </form>
         </div>
     </aside>
-    <main class="contenu">
-        <?php if ($f): ?><div class="alerte <?= e($f['type']) ?>"><?= e($f['message']) ?></div><?php endif; ?>
+    <main class="contenu" id="contenu" tabindex="-1">
+        <?php alerte_flash($f); ?>
         <?php $contenu(); ?>
     </main>
 </div>
-<script>
-// Les aperçus de modèles sont des pages A4 (1123 px) réduites à la largeur de leur carte.
-(function () {
-    var vignettes = document.querySelectorAll('.vignette');
-    if (!vignettes.length || !window.ResizeObserver) return;
-    var ro = new ResizeObserver(function (entrees) {
-        entrees.forEach(function (e) { e.target.style.setProperty('--echelle', e.contentRect.width / 1123); });
-    });
-    vignettes.forEach(function (v) { ro.observe(v); });
-})();
-</script>
 </body>
 </html>
 <?php
@@ -91,18 +112,13 @@ function page_simple(string $titre, callable $contenu): void
     ?>
 <!DOCTYPE html>
 <html lang="fr">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= e($titre) ?> · <?= e($CONFIG['app_nom']) ?></title>
-    <link rel="stylesheet" href="assets/style.css">
-</head>
+<?php entete_html($titre); ?>
 <body class="centre">
-    <div class="carte etroite">
-        <img class="logo-connexion" src="assets/logo-m2e.png" alt="<?= e($CONFIG['organisme']) ?>">
-        <?php if ($f): ?><div class="alerte <?= e($f['type']) ?>"><?= e($f['message']) ?></div><?php endif; ?>
+    <main class="carte etroite">
+        <img class="logo-connexion" src="assets/logo-m2e.png" alt="<?= e($CONFIG['organisme']) ?>" width="190" height="103">
+        <?php alerte_flash($f); ?>
         <?php $contenu(); ?>
-    </div>
+    </main>
 </body>
 </html>
 <?php

@@ -21,7 +21,7 @@ $lots = $st->fetchAll();
 page('Historique', 'historique', function () use ($lots, $q) { ?>
     <div class="titre-page"><h1>Historique</h1></div>
     <form class="recherche" method="get">
-        <input type="search" name="q" value="<?= e($q) ?>" placeholder="Formation, lieu, participant ou n° d'attestation…">
+        <input type="search" name="q" aria-label="Rechercher dans l'historique" value="<?= e($q) ?>" placeholder="Formation, lieu, participant ou n° d'attestation…">
         <button class="btn">Rechercher</button>
     </form>
     <section class="carte">

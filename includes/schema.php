@@ -65,6 +65,8 @@ function creer_schema(PDO $pdo, bool $mysql): void
         FOREIGN KEY (lot_id) REFERENCES lots(id) ON DELETE CASCADE
     )$suffix");
 
+    creer_table_tentatives($pdo, $mysql);
+
     $maintenant = date('Y-m-d H:i:s');
 
     if (!$pdo->query('SELECT COUNT(*) FROM modeles')->fetchColumn()) {
@@ -81,6 +83,18 @@ function creer_schema(PDO $pdo, bool $mysql): void
             $st->execute([$nom, $duree, implode("\n", $competences), $maintenant]);
         }
     }
+}
+
+/** Échecs de connexion, pour bloquer les essais de mots de passe en série. */
+function creer_table_tentatives(PDO $pdo, bool $mysql): void
+{
+    $id = $mysql ? 'INT UNSIGNED AUTO_INCREMENT PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT';
+    $suffix = $mysql ? ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci' : '';
+    $pdo->exec("CREATE TABLE IF NOT EXISTS tentatives_connexion (
+        id $id,
+        ip VARCHAR(45) NOT NULL,
+        cree_le DATETIME NOT NULL
+    )$suffix");
 }
 
 require_once __DIR__ . '/modeles_m2e.php';

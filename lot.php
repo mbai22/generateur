@@ -76,14 +76,14 @@ page($lot['formation'], 'historique', function () use ($lot, $attestations, $mod
                             <?= csrf_champ() ?>
                             <input type="hidden" name="action" value="renommer">
                             <input type="hidden" name="attestation_id" value="<?= (int) $a['id'] ?>">
-                            <input name="nom" value="<?= e($a['nom']) ?>" required>
-                            <input name="mention" value="<?= e($a['mention'] ?? '') ?>" placeholder="Mention" class="court">
+                            <input name="nom" aria-label="Nom de <?= e($a['nom']) ?>" value="<?= e($a['nom']) ?>" required>
+                            <input name="mention" aria-label="Mention de <?= e($a['nom']) ?>" value="<?= e($a['mention'] ?? '') ?>" placeholder="Mention" class="court">
                             <button class="btn petit secondaire">Enregistrer</button>
                         </form>
                     </td>
                     <td class="actions">
                         <a class="btn petit" href="imprimer.php?id=<?= (int) $a['id'] ?>" target="_blank">Imprimer</a>
-                        <form method="post" class="en-ligne" onsubmit="return confirm('Supprimer cette attestation ?')">
+                        <form method="post" class="en-ligne" data-confirmer="Supprimer cette attestation ?">
                             <?= csrf_champ() ?>
                             <input type="hidden" name="action" value="supprimer_attestation">
                             <input type="hidden" name="attestation_id" value="<?= (int) $a['id'] ?>">
@@ -111,7 +111,7 @@ page($lot['formation'], 'historique', function () use ($lot, $attestations, $mod
         </form>
     </section>
 
-    <form method="post" onsubmit="return confirm('Supprimer définitivement ce lot et toutes ses attestations ?')">
+    <form method="post" data-confirmer="Supprimer définitivement ce lot et toutes ses attestations ?">
         <?= csrf_champ() ?>
         <input type="hidden" name="action" value="supprimer_lot">
         <button class="btn danger">Supprimer tout le lot</button>

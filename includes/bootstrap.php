@@ -12,12 +12,79 @@ $CONFIG = require RACINE . '/config.php';
 date_default_timezone_set($CONFIG['fuseau'] ?? 'UTC');
 mb_internal_encoding('UTF-8');
 
+/* ------------------------------------------------------------------ */
+/* Erreurs : jamais affichées en production, toujours journalisées      */
+/* ------------------------------------------------------------------ */
+
+define('MODE_DEBUG', (bool) ($CONFIG['debug'] ?? false));
+ini_set('display_errors', MODE_DEBUG ? '1' : '0');
+ini_set('log_errors', '1');
+error_reporting(E_ALL);
+
+set_exception_handler(function (Throwable $ex): void {
+    error_log('[attestations] ' . get_class($ex) . ': ' . $ex->getMessage() . ' @ ' . $ex->getFile() . ':' . $ex->getLine());
+    if (!headers_sent()) {
+        http_response_code(500);
+    }
+    if (MODE_DEBUG) {
+        echo '<pre>' . htmlspecialchars((string) $ex, ENT_QUOTES, 'UTF-8') . '</pre>';
+        return;
+    }
+    require RACINE . '/includes/erreur.php';
+});
+
+/* ------------------------------------------------------------------ */
+/* En-têtes de sécurité HTTP                                            */
+/* ------------------------------------------------------------------ */
+
+function connexion_https(): bool
+{
+    return (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || strtolower($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
+}
+
+if (!headers_sent()) {
+    header_remove('X-Powered-By');
+    header("Content-Security-Policy: default-src 'self'; script-src 'self'; "
+        . "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; "
+        . "img-src 'self' data:; frame-src 'self'; frame-ancestors 'self'; form-action 'self'; base-uri 'self'; object-src 'none'");
+    header('X-Content-Type-Options: nosniff');
+    header('X-Frame-Options: SAMEORIGIN');
+    header('Referrer-Policy: same-origin');
+    header('Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()');
+    header('Cross-Origin-Opener-Policy: same-origin');
+    header('X-Robots-Tag: noindex, nofollow');   // application privée : pas d'indexation
+    // Pages privées : jamais mises en cache par le navigateur ni par un proxy.
+    header('Cache-Control: no-store, private');
+    if (connexion_https()) {
+        header('Strict-Transport-Security: max-age=31536000');
+    }
+}
+
+/* ------------------------------------------------------------------ */
+/* Session                                                              */
+/* ------------------------------------------------------------------ */
+
+const DUREE_INACTIVITE = 2 * 60 * 60;   // déconnexion automatique après 2 h sans activité
+
+ini_set('session.use_strict_mode', '1');
+ini_set('session.use_only_cookies', '1');
+session_name('M2E_SESSION');
 session_set_cookie_params([
+    'path'     => '/',
     'httponly' => true,
     'samesite' => 'Lax',
-    'secure'   => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+    'secure'   => connexion_https(),
 ]);
 session_start();
+
+if (isset($_SESSION['utilisateur'], $_SESSION['derniere_activite'])
+    && time() - $_SESSION['derniere_activite'] > DUREE_INACTIVITE) {
+    $_SESSION = [];
+    session_regenerate_id(true);
+    $_SESSION['flash'] = ['message' => 'Session expirée après 2 heures d\'inactivité : reconnectez-vous.', 'type' => 'erreur'];
+}
+$_SESSION['derniere_activite'] = time();
 
 /* ------------------------------------------------------------------ */
 /* Base de données                                                      */
