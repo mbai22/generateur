@@ -21,14 +21,16 @@ $compter->execute([$ip, $depuis]);
 $bloque = (int) $compter->fetchColumn() >= ESSAIS_MAX;
 
 $erreur = null;
+$identifiant = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_verifier();
+    $identifiant = trim((string) ($_POST['identifiant'] ?? ''));
     if ($bloque) {
         http_response_code(429);
         $erreur = 'Trop de tentatives échouées. Réessayez dans ' . FENETRE_MINUTES . ' minutes.';
     } else {
         $st = $pdo->prepare('SELECT * FROM utilisateurs WHERE identifiant = ?');
-        $st->execute([trim((string) ($_POST['identifiant'] ?? ''))]);
+        $st->execute([$identifiant]);
         $u = $st->fetch();
         if ($u && password_verify((string) ($_POST['mot_de_passe'] ?? ''), $u['mot_de_passe'])) {
             // Hachage mis à niveau si l'algorithme par défaut de PHP a évolué.
@@ -47,13 +49,46 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-page_simple('Connexion', function () use ($erreur) { ?>
-    <h1>Connexion</h1>
-    <?php if ($erreur): ?><div class="alerte erreur" role="alert"><?= e($erreur) ?></div><?php endif; ?>
-    <form method="post">
-        <?= csrf_champ() ?>
-        <label>Identifiant <input name="identifiant" required autofocus autocomplete="username"></label>
-        <label>Mot de passe <input type="password" name="mot_de_passe" required autocomplete="current-password"></label>
-        <button class="btn" type="submit">Se connecter</button>
-    </form>
-<?php });
+$f = flash();
+?>
+<!DOCTYPE html>
+<html lang="fr">
+<?php entete_html('Connexion'); ?>
+<body class="page-connexion">
+<div class="cx-carte">
+    <section class="cx-visuel" aria-hidden="true">
+        <p class="cx-accroche">Vos attestations de fin de formation, en <span class="cx-souligne">quelques clics.</span></p>
+        <p class="cx-sous-titre">Saisissez les participants, choisissez le modèle et imprimez des attestations officielles M2E École Polytechnique.</p>
+        <span class="cx-illustration"></span>
+    </section>
+
+    <main class="cx-formulaire">
+        <img class="cx-logo" src="assets/logo-m2e.png" alt="<?= e($CONFIG['organisme']) ?>" width="170" height="92">
+        <h1>Bon retour !</h1>
+        <p class="cx-intro">Connectez-vous à votre espace</p>
+
+        <?php alerte_flash($f); ?>
+        <?php if ($erreur): ?><div class="alerte erreur" role="alert"><?= e($erreur) ?></div><?php endif; ?>
+
+        <form method="post">
+            <?= csrf_champ() ?>
+            <label class="cx-champ">
+                <span class="visuellement-cache">Identifiant</span>
+                <input name="identifiant" value="<?= e($identifiant) ?>" placeholder="Identifiant" required autofocus autocomplete="username">
+            </label>
+            <label class="cx-champ">
+                <span class="visuellement-cache">Mot de passe</span>
+                <input type="password" name="mot_de_passe" id="mot-de-passe" placeholder="Mot de passe" required autocomplete="current-password">
+                <button type="button" class="cx-oeil" data-afficher="mot-de-passe" aria-label="Afficher le mot de passe" aria-pressed="false">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="barre" d="M3 3l18 18"/></svg>
+                </button>
+            </label>
+            <p class="cx-oubli">Mot de passe oublié ? Contactez l'administrateur.</p>
+            <button class="cx-bouton" type="submit">Se connecter</button>
+        </form>
+
+        <p class="cx-pied">Accès réservé au personnel de <?= e($CONFIG['organisme']) ?></p>
+    </main>
+</div>
+</body>
+</html>

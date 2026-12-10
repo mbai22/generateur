@@ -49,3 +49,16 @@
         });
     });
 })();
+
+// Bouton « œil » : afficher ou masquer un mot de passe (<button data-afficher="id-du-champ">).
+document.querySelectorAll('[data-afficher]').forEach(function (bouton) {
+    var champ = document.getElementById(bouton.dataset.afficher);
+    if (!champ) { return; }
+    bouton.addEventListener('click', function () {
+        var visible = champ.type === 'password';
+        champ.type = visible ? 'text' : 'password';
+        bouton.setAttribute('aria-pressed', String(visible));
+        bouton.setAttribute('aria-label', visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
+        champ.focus();
+    });
+});
