@@ -26,6 +26,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($action === 'supprimer_attestation') {
         $pdo->prepare('DELETE FROM attestations WHERE id = ? AND lot_id = ?')->execute([(int) $_POST['attestation_id'], $id]);
         flash('Attestation supprimée.');
+    } elseif ($action === 'changer_modele') {
+        $nouveau = (int) ($_POST['modele_id'] ?? 0);
+        $existe = $pdo->prepare('SELECT COUNT(*) FROM modeles WHERE id = ?');
+        $existe->execute([$nouveau]);
+        if ($existe->fetchColumn()) {
+            $pdo->prepare('UPDATE lots SET modele_id = ? WHERE id = ?')->execute([$nouveau, $id]);
+            flash('Modèle changé : les attestations de ce lot s\'impriment désormais avec ce modèle.');
+        }
     } elseif ($action === 'supprimer_lot') {
         $pdo->prepare('DELETE FROM attestations WHERE lot_id = ?')->execute([$id]);
         $pdo->prepare('DELETE FROM lots WHERE id = ?')->execute([$id]);
@@ -38,8 +46,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $st = $pdo->prepare('SELECT * FROM attestations WHERE lot_id = ? ORDER BY id');
 $st->execute([$id]);
 $attestations = $st->fetchAll();
+$modeles = $pdo->query('SELECT id, nom FROM modeles ORDER BY id')->fetchAll();
 
-page($lot['formation'], 'historique', function () use ($lot, $attestations) { ?>
+page($lot['formation'], 'historique', function () use ($lot, $attestations, $modeles) { ?>
     <div class="titre-page">
         <div>
             <h1><?= e($lot['formation']) ?></h1>
@@ -86,6 +95,20 @@ page($lot['formation'], 'historique', function () use ($lot, $attestations) { ?>
             </tbody>
         </table>
         </div>
+    </section>
+
+    <section class="carte">
+        <h2>Modèle d'attestation</h2>
+        <form method="post">
+            <?= csrf_champ() ?>
+            <input type="hidden" name="action" value="changer_modele">
+            <div class="choix-modeles">
+                <?php foreach ($modeles as $m): ?>
+                    <?= carte_modele($m, (int) $m['id'] === (int) $lot['modele_id']) ?>
+                <?php endforeach; ?>
+            </div>
+            <button class="btn">Utiliser ce modèle pour ce lot</button>
+        </form>
     </section>
 
     <form method="post" onsubmit="return confirm('Supprimer définitivement ce lot et toutes ses attestations ?')">

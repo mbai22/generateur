@@ -69,7 +69,9 @@ function creer_schema(PDO $pdo, bool $mysql): void
 
     if (!$pdo->query('SELECT COUNT(*) FROM modeles')->fetchColumn()) {
         $st = $pdo->prepare('INSERT INTO modeles (nom, orientation, fond, html, css, cree_le, modifie_le) VALUES (?,?,?,?,?,?,?)');
-        $st->execute(['M2E – Attestation officielle', 'paysage', null, modele_m2e_html(), modele_m2e_css(), $maintenant, $maintenant]);
+        foreach (modeles_m2e() as $nom => [$html, $css]) {
+            $st->execute([$nom, 'paysage', null, $html, $css, $maintenant, $maintenant]);
+        }
         $st->execute(['Modèle sobre', 'paysage', null, modele_defaut_html(), modele_defaut_css(), $maintenant, $maintenant]);
     }
 
@@ -79,6 +81,21 @@ function creer_schema(PDO $pdo, bool $mysql): void
             $st->execute([$nom, $duree, implode("\n", $competences), $maintenant]);
         }
     }
+}
+
+require_once __DIR__ . '/modeles_m2e.php';
+
+/**
+ * Modèles M2E fournis avec l'application : nom => [html, css].
+ * Le repère <!-- …:vN --> en tête du HTML sert à mettre à jour les bases existantes.
+ */
+function modeles_m2e(): array
+{
+    return [
+        'M2E – Attestation officielle' => [modele_m2e_html(), modele_m2e_css()],
+        'M2E – Bandeau bleu'           => [modele_bleu_html(), modele_bleu_css()],
+        'M2E – Élégance or'            => [modele_or_html(), modele_or_css()],
+    ];
 }
 
 /** Formations M2E École Polytechnique (d'après les affiches). */
@@ -107,7 +124,7 @@ function modele_m2e_html(): string
     // Mise en page reprise du certificat de référence : cadre sombre, coins dorés étoilés,
     // deux emblèmes ronds, en-tête officiel, texte à champs pointillés, sceau doré à ruban.
     return <<<'HTML'
-<!-- m2e:v2 -->
+<!-- m2e:v3 -->
 <div class="cert">
   <div class="cert-papier">
     <div class="pointilles"></div>
@@ -135,10 +152,7 @@ function modele_m2e_html(): string
 
     <div class="signature recipiendaire"><div class="ligne"></div>Le Récipiendaire</div>
 
-    <div class="sceau">
-      <div class="ruban"></div>
-      <div class="medaille"><div class="medaille-coeur"><span>★ ★ ★</span><b>M2E</b></div></div>
-    </div>
+    <img class="sceau" src="assets/sceau-or.svg" alt="">
 
     <div class="signature directeur">
       <div class="signataire">{{directeur}}</div>
@@ -200,18 +214,7 @@ function modele_m2e_css(): string
 .recipiendaire { left:44mm; }
 .directeur { right:44mm; }
 .signataire { font-family:'Great Vibes', 'Brush Script MT', cursive; font-size:15pt; min-height:6mm; line-height:1; margin-bottom:1mm; }
-.sceau { position:absolute; left:50%; bottom:14mm; width:52mm; height:30mm; transform:translateX(-50%); }
-.ruban { position:absolute; left:0; right:0; top:15mm; height:8mm;
-         background:linear-gradient(180deg, #f3d77c, #c9a12f 55%, #9c7a1f);
-         clip-path:polygon(0 0, 100% 0, 94% 50%, 100% 100%, 0 100%, 6% 50%); }
-.medaille { position:absolute; left:50%; top:0; width:28mm; height:28mm; transform:translateX(-50%); border-radius:50%;
-            background:radial-gradient(circle at 35% 30%, #fbe7a1, #d4ac3d 45%, #9c7a1f 75%, #e3c25e 100%);
-            display:flex; align-items:center; justify-content:center; box-shadow:0 0.6mm 1.2mm rgba(0,0,0,.35); }
-.medaille-coeur { width:19mm; height:19mm; border-radius:50%; background:radial-gradient(circle at 40% 35%, #3a3a3a, #0d0d0d 70%);
-                  border:0.6mm solid #f3d77c; color:#e3c25e; display:flex; flex-direction:column; align-items:center; justify-content:center;
-                  font-family:Arial, sans-serif; line-height:1.15; }
-.medaille-coeur span { font-size:5pt; letter-spacing:0.5mm; }
-.medaille-coeur b { font-size:10pt; letter-spacing:0.3mm; }
+.sceau { position:absolute; left:50%; bottom:9mm; width:27mm; transform:translateX(-50%); }
 
 .numero { position:absolute; left:24mm; bottom:12mm; font-size:8.5pt; font-weight:bold; }
 CSS;

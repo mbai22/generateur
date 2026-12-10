@@ -149,13 +149,6 @@ page('Générer des attestations', 'generer', function () use ($modeles, $format
                 <label>Date de délivrance * <input type="date" name="date_delivrance" value="<?= e($v['date_delivrance']) ?>" required></label>
                 <label>Fait à <input name="lieu_delivrance" value="<?= e($v['lieu_delivrance']) ?>"></label>
             </div>
-            <label>Modèle d'attestation
-                <select name="modele_id" required>
-                    <?php foreach ($modeles as $m): ?>
-                        <option value="<?= (int) $m['id'] ?>" <?= (string) $m['id'] === (string) $v['modele_id'] ? 'selected' : '' ?>><?= e($m['nom']) ?></option>
-                    <?php endforeach; ?>
-                </select>
-            </label>
         </section>
 
         <section class="carte">
@@ -164,6 +157,15 @@ page('Générer des attestations', 'generer', function () use ($modeles, $format
                 <textarea name="participants" rows="18" required placeholder="Jean DJIMADOUM&#10;Fatimé MAHAMAT ; Très bien&#10;Ali ABAKAR ; Bien"><?= e($v['participants']) ?></textarea>
             </label>
             <p class="muted">Astuce : copiez deux colonnes Excel (Nom | Mention) et collez-les directement. <strong id="compteur">0 participant</strong></p>
+        </section>
+
+        <section class="carte pleine-largeur">
+            <h2><span class="etape">3</span> Le modèle d'attestation</h2>
+            <div class="choix-modeles">
+                <?php foreach ($modeles as $m): ?>
+                    <?= carte_modele($m, (string) $m['id'] === (string) $v['modele_id']) ?>
+                <?php endforeach; ?>
+            </div>
             <button class="btn large">Générer les attestations</button>
         </section>
     </form>

@@ -60,6 +60,12 @@ foreach ($attestations as $a) {
     $pages[] = rendre_modele($modele['html'], valeurs_attestation($lot, $a));
 }
 
+// Vignette : première page seule, sans barre ni ombre (aperçus dans le choix du modèle).
+$vignette = isset($_GET['vignette']);
+if ($vignette) {
+    $pages = array_slice($pages, 0, 1);
+}
+
 $paysage = $modele['orientation'] !== 'portrait';
 $largeur = $paysage ? '297mm' : '210mm';
 $hauteur = $paysage ? '210mm' : '297mm';
@@ -71,7 +77,7 @@ $hauteur = $paysage ? '210mm' : '297mm';
 <title><?= e($titre) ?></title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&family=Great+Vibes&family=Montserrat:wght@400;500;700;800&display=swap">
 <style>
     @page { size: A4 <?= $paysage ? 'landscape' : 'portrait' ?>; margin: 0; }
     * { box-sizing: border-box; }
@@ -87,6 +93,10 @@ $hauteur = $paysage ? '210mm' : '297mm';
     .page:last-child { page-break-after: auto; break-after: auto; }
     .page > img.fond { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; z-index: 0; }
     .page > .calque { position: absolute; inset: 0; z-index: 1; }
+    body.vignette { background: #fff; overflow: hidden; }
+    body.vignette .barre { display: none; }
+    body.vignette .feuilles { padding: 0; }
+    body.vignette .page { margin: 0; box-shadow: none; }
     @media print {
         body { background: #fff; }
         .barre { display: none; }
@@ -97,7 +107,7 @@ $hauteur = $paysage ? '210mm' : '297mm';
     <?= str_replace('</', '<\/', (string) $modele['css']) ?>
 </style>
 </head>
-<body>
+<body class="<?= $vignette ? 'vignette' : '' ?>">
     <div class="barre">
         <span><?= count($pages) ?> attestation(s) · A4 <?= $paysage ? 'paysage' : 'portrait' ?></span>
         <button onclick="window.print()">Imprimer / Enregistrer en PDF</button>
@@ -115,7 +125,8 @@ $hauteur = $paysage ? '210mm' : '297mm';
     // Si un texte long risque de toucher le bas de page (sceau, signatures), on réduit sa taille.
     document.fonts.ready.then(function () {
         document.querySelectorAll('.page').forEach(function (page) {
-            var texte = page.querySelector('.texte'), obstacle = page.querySelector('.sceau, .signatures');
+            var texte = page.querySelector('.texte, .bb-texte, .eo-texte'),
+                obstacle = page.querySelector('.sceau, .bb-pied, .eo-pied');
             if (!texte || !obstacle) return;
             var taille = parseFloat(getComputedStyle(texte).fontSize);
             while (texte.getBoundingClientRect().bottom > obstacle.getBoundingClientRect().top - 6 && taille > 9) {

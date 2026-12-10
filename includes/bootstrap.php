@@ -111,16 +111,28 @@ function exiger_connexion(): void
 }
 
 /**
- * Mises à jour des modèles déjà enregistrés en base.
- * Décembre 2026 : le modèle officiel M2E adopte la mise en page du certificat de référence
- * (emblèmes M2E et ONAPE, coins dorés, sceau à ruban). Repère de version : <!-- m2e:v2 -->.
+ * Met les modèles M2E de la base au niveau du code : ajoute ceux qui manquent et
+ * remplace ceux dont le repère de version (<!-- …:vN --> en tête du HTML) est périmé.
  */
 function migrer_modeles(): void
 {
-    $st = db()->query("SELECT id FROM modeles WHERE nom = 'M2E – Attestation officielle' AND html NOT LIKE '%m2e:v2%'");
-    foreach ($st->fetchAll(PDO::FETCH_COLUMN) as $id) {
-        db()->prepare('UPDATE modeles SET html = ?, css = ?, modifie_le = ? WHERE id = ?')
-            ->execute([modele_m2e_html(), modele_m2e_css(), date('Y-m-d H:i:s'), $id]);
+    $maintenant = date('Y-m-d H:i:s');
+    foreach (modeles_m2e() as $nom => [$html, $css]) {
+        preg_match('/<!-- [a-z0-9-]+:v\d+ -->/', $html, $m);
+        $st = db()->prepare('SELECT id, html FROM modeles WHERE nom = ?');
+        $st->execute([$nom]);
+        $existants = $st->fetchAll();
+        if (!$existants) {
+            db()->prepare('INSERT INTO modeles (nom, orientation, fond, html, css, cree_le, modifie_le) VALUES (?,?,?,?,?,?,?)')
+                ->execute([$nom, 'paysage', null, $html, $css, $maintenant, $maintenant]);
+            continue;
+        }
+        foreach ($existants as $e) {
+            if ($m && !str_contains($e['html'], $m[0])) {
+                db()->prepare('UPDATE modeles SET html = ?, css = ?, modifie_le = ? WHERE id = ?')
+                    ->execute([$html, $css, $maintenant, $e['id']]);
+            }
+        }
     }
 }
 
@@ -194,6 +206,7 @@ function variables_modele(): array
         'competences'     => 'Modules / compétences de la formation, séparés par des virgules',
         'mention'         => 'Mention du participant (facultative)',
         'directeur'       => 'Nom du Directeur Général (config.php)',
+        'annee'           => 'Année de délivrance (ex. 2026)',
     ];
 }
 
@@ -230,6 +243,7 @@ function valeurs_attestation(array $lot, array $attestation): array
         'competences'     => competences_texte($lot['competences'] ?? ''),
         'mention'         => $attestation['mention'] ?? '',
         'directeur'       => $CONFIG['directeur'] ?? '',
+        'annee'           => date('Y', strtotime((string) $lot['date_delivrance']) ?: time()),
     ];
 }
 

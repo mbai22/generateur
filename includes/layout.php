@@ -14,6 +14,17 @@ function icone(string $nom): string
         . ($chemins[$nom] ?? '') . '</svg>';
 }
 
+/** Carte de choix d'un modèle, avec aperçu réel (vignette de imprimer.php). */
+function carte_modele(array $m, bool $coche, string $nom = 'modele_id'): string
+{
+    $id = (int) $m['id'];
+    return '<label class="choix-modele">'
+        . '<input type="radio" name="' . e($nom) . '" value="' . $id . '"' . ($coche ? ' checked' : '') . ' required>'
+        . '<span class="vignette"><iframe src="imprimer.php?modele=' . $id . '&amp;vignette=1" loading="lazy" tabindex="-1" title="Aperçu ' . e($m['nom']) . '"></iframe></span>'
+        . '<span class="vignette-nom">' . e($m['nom']) . '</span>'
+        . '</label>';
+}
+
 function page(string $titre, string $actif, callable $contenu): void
 {
     global $CONFIG;
@@ -57,6 +68,17 @@ function page(string $titre, string $actif, callable $contenu): void
         <?php $contenu(); ?>
     </main>
 </div>
+<script>
+// Les aperçus de modèles sont des pages A4 (1123 px) réduites à la largeur de leur carte.
+(function () {
+    var vignettes = document.querySelectorAll('.vignette');
+    if (!vignettes.length || !window.ResizeObserver) return;
+    var ro = new ResizeObserver(function (entrees) {
+        entrees.forEach(function (e) { e.target.style.setProperty('--echelle', e.contentRect.width / 1123); });
+    });
+    vignettes.forEach(function (v) { ro.observe(v); });
+})();
+</script>
 </body>
 </html>
 <?php
