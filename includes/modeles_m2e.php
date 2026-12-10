@@ -12,7 +12,7 @@
 function modele_bleu_html(): string
 {
     return <<<'HTML'
-<!-- m2e-bleu:v2 -->
+<!-- m2e-bleu:v3 -->
 <div class="bb">
   <section class="bb-bandeau">
     <div class="bb-logos">
@@ -57,11 +57,11 @@ function modele_bleu_css(): string
 .bb-bandeau { position:absolute; left:0; right:0; top:0; height:88mm; background:#1a6fb0; color:#fff; padding:13mm 20mm 0; }
 .bb-logos { display:flex; align-items:center; gap:4mm; }
 .bb-logo { width:44mm; }
-.bb-onape { width:15mm; height:15mm; border-radius:50%; background:#fff; object-fit:cover; }
+.bb-onape { position:absolute; right:14mm; top:12mm; width:26mm; height:26mm; border-radius:50%; background:#fff; object-fit:cover; z-index:2; }
 .bb-titre { font-weight:800; font-size:50pt; line-height:1; margin-top:6mm; letter-spacing:-0.3mm; }
 .bb-soustitre { font-size:12pt; letter-spacing:2.2mm; text-transform:uppercase; margin-top:1.5mm; }
 .bb-decerne { position:absolute; left:20mm; bottom:7mm; font-size:9.5pt; font-weight:700; text-transform:uppercase; letter-spacing:0.4mm; }
-.bb-fanion { position:absolute; top:0; right:24mm; width:38mm; height:58mm; padding-top:11mm; text-align:center; text-transform:uppercase;
+.bb-fanion { position:absolute; top:0; right:50mm; width:38mm; height:58mm; padding-top:11mm; text-align:center; text-transform:uppercase;
              border:0.7mm solid #fff; border-top:0; clip-path:polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); }
 .bb-fanion::after { content:''; position:absolute; left:-0.7mm; right:-0.7mm; bottom:-0.7mm; height:13mm;
                     background:linear-gradient(to top right, transparent 49%, #fff 49% 51%, transparent 51%) left / 50% 100% no-repeat,
@@ -102,7 +102,7 @@ CSS;
 function modele_or_html(): string
 {
     return <<<'HTML'
-<!-- m2e-or:v2 -->
+<!-- m2e-or:v3 -->
 <div class="eo">
   <div class="eo-bande" aria-hidden="true">
     <i class="h"></i><i class="v"></i><i class="d1"></i><i class="v"></i><i class="h"></i><i class="d2"></i>
@@ -153,7 +153,7 @@ function modele_or_css(): string
 .eo-contenu { position:absolute; left:24mm; right:80mm; top:18mm; bottom:0; }
 .eo-logos { display:flex; align-items:center; gap:5mm; }
 .eo-logo { width:46mm; }
-.eo-onape { width:17mm; height:17mm; border-radius:50%; object-fit:cover; }
+.eo-onape { position:absolute; right:-67mm; top:-6mm; width:30mm; height:30mm; border-radius:50%; background:#fff; object-fit:cover; box-shadow:0 0 0 1.5mm #fff, 0 0 0 1.9mm #c9a24a; z-index:2; }
 .eo-titre { font-family:'Cormorant Garamond', Georgia, serif; font-weight:500; font-size:21pt; text-transform:uppercase; letter-spacing:0.3mm;
             margin:14mm 0 0; padding-bottom:3mm; color:#2e2e2e; position:relative; }
 .eo-titre::after { content:''; position:absolute; left:0; bottom:0; width:72mm; height:0.6mm; background:#c9a24a; }

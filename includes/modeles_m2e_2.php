@@ -50,7 +50,7 @@ function modele_moderne_html(): string
                               'etoiles' => '#4a78b8', 'ruban' => '#1b2150']);
     $texte = TEXTE_ATTESTATION;
     return <<<HTML
-<!-- m2e-moderne:v1 -->
+<!-- m2e-moderne:v2 -->
 <div class="mb">
   <div class="mb-points g" aria-hidden="true"></div>
   <div class="mb-points d" aria-hidden="true"></div>
@@ -59,6 +59,7 @@ function modele_moderne_html(): string
     <path d="M44 0 L62 0 L120 58 L120 76 Z" fill="#fff"/>
     <line x1="14" y1="-6" x2="46" y2="26" stroke="#1b2150" stroke-width="16" stroke-linecap="round"/>
   </svg>
+  <img class="mb-onape" src="assets/logo-onape.jpg" alt="ONAPE">
 
   <div class="mb-contenu">
     <img class="mb-logo" src="assets/logo-m2e.png" alt="M2E École Polytechnique">
@@ -87,6 +88,7 @@ function modele_moderne_css(): string
 .mb-points.g { left:0; bottom:0; width:120mm; height:120mm; -webkit-mask-image:radial-gradient(circle at 0 100%, #000 15%, transparent 70%); mask-image:radial-gradient(circle at 0 100%, #000 15%, transparent 70%); }
 .mb-points.d { right:0; top:0; width:150mm; height:170mm; -webkit-mask-image:radial-gradient(circle at 100% 20%, #000 10%, transparent 68%); mask-image:radial-gradient(circle at 100% 20%, #000 10%, transparent 68%); }
 .mb-coin { position:absolute; right:0; top:0; width:120mm; height:90mm; }
+.mb-onape { position:absolute; right:14mm; top:12mm; width:27mm; height:27mm; border-radius:50%; background:#fff; object-fit:cover; box-shadow:0 0 0 1.2mm #fff; }
 .mb-contenu { position:absolute; left:26mm; top:15mm; width:190mm; }
 .mb-logo { width:40mm; display:block; }
 .mb-titre { font-weight:800; font-size:50pt; line-height:1; margin-top:9mm; letter-spacing:-0.4mm; }
@@ -118,7 +120,7 @@ function modele_triangles_html(): string
                               'etoiles' => '#fff', 'ruban' => '#333']);
     $texte = TEXTE_ATTESTATION;
     return <<<HTML
-<!-- m2e-triangles:v3 -->
+<!-- m2e-triangles:v4 -->
 <div class="to">
   <svg class="to-deco" viewBox="0 0 297 210" preserveAspectRatio="none" aria-hidden="true">
     <polygon points="176,0 297,0 297,30 232,58" fill="#333"/>
@@ -128,6 +130,7 @@ function modele_triangles_html(): string
     <polygon points="208,26 220,33 208,40" fill="#333"/>
     <polygon points="226,22 244,32 226,42" fill="#f9ae1b"/>
   </svg>
+  <img class="to-onape" src="assets/logo-onape.jpg" alt="ONAPE">
 
   <div class="to-contenu">
     <img class="to-logo" src="assets/logo-m2e.png" alt="M2E École Polytechnique">
@@ -153,6 +156,7 @@ function modele_triangles_css(): string
     return <<<'CSS'
 .to { position:absolute; inset:0; background:#f4f4f4; color:#333; font-family:'Montserrat', Arial, sans-serif; overflow:hidden; }
 .to-deco { position:absolute; inset:0; width:100%; height:100%; }
+.to-onape { position:absolute; right:14mm; top:11mm; width:27mm; height:27mm; border-radius:50%; background:#fff; object-fit:cover; box-shadow:0 0 0 1.2mm #fff; }
 .to-contenu { position:absolute; left:26mm; top:15mm; width:165mm; }
 .to-logo { width:38mm; display:block; }
 .to-titre { font-weight:800; font-size:40pt; text-transform:uppercase; line-height:1; margin-top:10mm; letter-spacing:-0.2mm; }
@@ -184,10 +188,11 @@ function modele_gris_or_html(): string
                            'etoiles' => '#fff', 'ruban' => '#a88c52'], false);
     $texte = TEXTE_ATTESTATION;
     return <<<HTML
-<!-- m2e-gris-or:v2 -->
+<!-- m2e-gris-or:v3 -->
 <div class="go">
   <header class="go-bandeau">
     <img class="go-logo" src="assets/logo-m2e-blanc.png" alt="M2E École Polytechnique">
+    <img class="go-onape" src="assets/logo-onape.jpg" alt="ONAPE">
     <div class="go-titre">Attestation</div>
     <div class="go-soustitre">de fin de formation</div>
   </header>
@@ -214,6 +219,7 @@ function modele_gris_or_css(): string
 .go { position:absolute; inset:0; background:linear-gradient(180deg, #fff, #f1f1f1); color:#2f2f2f; font-family:'Montserrat', Arial, sans-serif; overflow:hidden; }
 .go-bandeau { position:absolute; left:0; right:0; top:0; height:56mm; background:#3d3d3d; color:#fff; text-align:center; padding-top:13mm; }
 .go-logo { position:absolute; left:16mm; top:12mm; width:36mm; }
+.go-onape { position:absolute; right:16mm; top:12mm; width:31mm; height:31mm; border-radius:50%; background:#fff; object-fit:cover; }
 .go-titre { font-weight:800; font-size:44pt; text-transform:uppercase; line-height:1; letter-spacing:0.6mm; }
 .go-soustitre { font-weight:700; font-size:15pt; text-transform:uppercase; color:#c2a46a; margin-top:2mm; letter-spacing:0.4mm; }
 .go-lisere { position:absolute; left:0; right:0; top:57.8mm; height:12mm; background:#a88c52; }
@@ -245,7 +251,7 @@ function modele_vagues_html(): string
                               'etoiles' => '#e8452a', 'ruban' => '#14304f']);
     $texte = TEXTE_ATTESTATION;
     return <<<HTML
-<!-- m2e-vagues:v2 -->
+<!-- m2e-vagues:v3 -->
 <div class="vg">
   <svg class="vg-deco" viewBox="0 0 297 210" preserveAspectRatio="none" aria-hidden="true">
     <defs>
@@ -263,7 +269,8 @@ function modele_vagues_html(): string
   </svg>
 
   <div class="vg-titre">Attestation<span>de fin de formation</span></div>
-  <img class="vg-logo" src="assets/logo-m2e.png" alt="M2E École Polytechnique">
+  <img class="vg-m2e" src="assets/logo-m2e-blanc.png" alt="M2E École Polytechnique">
+  <img class="vg-logo" src="assets/logo-onape.jpg" alt="ONAPE">
 
   <div class="vg-contenu">
     <div class="vg-decerne">Fièrement décernée à :</div>
@@ -286,10 +293,11 @@ function modele_vagues_css(): string
     return <<<'CSS'
 .vg { position:absolute; inset:0; background:#fff; color:#333; font-family:'Montserrat', Arial, sans-serif; overflow:hidden; }
 .vg-deco { position:absolute; inset:0; width:100%; height:100%; }
-.vg-titre { position:absolute; left:22mm; top:17mm; width:120mm; text-align:center; color:#fff; font-weight:800; font-size:36pt;
+.vg-m2e { position:absolute; left:12mm; top:10mm; width:32mm; }
+.vg-titre { position:absolute; left:48mm; top:19mm; width:110mm; text-align:center; color:#fff; font-weight:800; font-size:32pt;
             text-transform:uppercase; line-height:1; letter-spacing:0.3mm; }
 .vg-titre span { display:block; font-weight:500; font-size:14pt; margin-top:2.5mm; letter-spacing:0.5mm; }
-.vg-logo { position:absolute; right:24mm; top:40mm; width:42mm; }
+.vg-logo { position:absolute; right:22mm; top:34mm; width:30mm; height:30mm; border-radius:50%; background:#fff; object-fit:cover; }
 .vg-contenu { position:absolute; right:24mm; top:84mm; width:172mm; text-align:right; }
 .vg-decerne { font-size:12pt; font-weight:700; text-transform:uppercase; letter-spacing:0.3mm; }
 .vg-nom { font-family:'Great Vibes', cursive; font-size:38pt; color:#d9481f; line-height:1.2; margin-top:2mm; }
@@ -330,7 +338,7 @@ function modele_cadre_html(): string
     }
     $texte = str_replace('la formation organisée', 'la formation professionnelle en <b>{{formation}}</b> organisée', TEXTE_ATTESTATION);
     return <<<HTML
-<!-- m2e-cadre:v2 -->
+<!-- m2e-cadre:v3 -->
 <div class="cn">
   <div class="cn-papier">
     <svg class="cn-deco" viewBox="0 0 $w $h" preserveAspectRatio="none" aria-hidden="true">
@@ -339,6 +347,7 @@ function modele_cadre_html(): string
       $points
     </svg>
 
+    <img class="cn-onape" src="assets/logo-onape.jpg" alt="ONAPE">
     <div class="cn-contenu">
       <img class="cn-logo" src="assets/logo-m2e.png" alt="M2E École Polytechnique">
       <div class="cn-titre">Attestation de fin de formation</div>
@@ -374,8 +383,9 @@ function modele_cadre_css(): string
 .cn-papier { position:relative; width:100%; height:100%; background:#fffdf8; overflow:hidden; color:#232c66; font-family:'Montserrat', Arial, sans-serif; }
 .cn-deco { position:absolute; inset:0; width:100%; height:100%; }
 .cn-contenu { position:absolute; left:30mm; right:30mm; top:13mm; text-align:center; }
-.cn-logo { width:32mm; display:block; margin:0 auto; }
-.cn-titre { font-family:'Cormorant Garamond', Georgia, serif; font-weight:500; font-size:31pt; line-height:1.1; margin-top:5mm; }
+.cn-logo { position:absolute; left:-10mm; top:0; width:36mm; }
+.cn-onape { position:absolute; right:20mm; top:11mm; width:27mm; height:27mm; border-radius:50%; object-fit:cover; }
+.cn-titre { font-family:'Cormorant Garamond', Georgia, serif; font-weight:500; font-size:31pt; line-height:1.1; margin-top:15mm; }
 .cn-certifions { font-size:7.5pt; font-weight:600; letter-spacing:0.8mm; text-transform:uppercase; color:#b08f3e; margin-top:4mm; }
 .cn-nom { font-family:'Great Vibes', cursive; font-size:40pt; line-height:1.2; margin:3mm auto 0; padding-bottom:1mm; width:150mm; border-bottom:0.4mm solid #c9a24a; }
 .cn-texte { font-size:9.3pt; line-height:1.55; color:#3c4466; margin:4mm auto 0; max-width:180mm; }
