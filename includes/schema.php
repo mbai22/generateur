@@ -162,6 +162,12 @@ function migrations_uniques(): void
         }
         $noter->execute(['formations-froid-plomberie', date('Y-m-d H:i:s')]);
     }
+
+    // Décembre 2026 : faute de frappe dans la liste ONAPE importée (Peinture, n° 29).
+    if (!in_array('correction-mahamat-ibni', $faites, true)) {
+        $pdo->prepare('UPDATE attestations SET nom = ? WHERE nom = ?')->execute(['MAHAMAT IBNI MAHAMAT', 'MAHAMT IBNI MAHAMAT']);
+        $noter->execute(['correction-mahamat-ibni', date('Y-m-d H:i:s')]);
+    }
 }
 
 /* ------------------------------------------------------------------ */
