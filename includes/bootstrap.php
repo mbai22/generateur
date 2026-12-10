@@ -222,6 +222,10 @@ function url_verification(string $jeton): string
 function migrer_modeles(): void
 {
     $maintenant = date('Y-m-d H:i:s');
+    // Ancien nom (avant le passage aux couleurs M2E).
+    $renommer = db()->prepare('UPDATE modeles SET nom = ? WHERE nom = ?');
+    $renommer->execute(['M2E – Triangles or', 'M2E – Triangles orange']);
+    $renommer->execute(['M2E – Liseré or', 'M2E – Bandeau gris et or']);
     foreach (modeles_m2e() as $nom => [$html, $css]) {
         preg_match('/<!-- [a-z0-9-]+:v\d+ -->/', $html, $m);
         $st = db()->prepare('SELECT id, html FROM modeles WHERE nom = ?');

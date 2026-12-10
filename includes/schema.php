@@ -112,8 +112,8 @@ function modeles_m2e(): array
         'M2E – Bandeau bleu'           => [modele_bleu_html(), modele_bleu_css()],
         'M2E – Élégance or'            => [modele_or_html(), modele_or_css()],
         'M2E – Moderne bleu'           => [modele_moderne_html(), modele_moderne_css()],
-        'M2E – Triangles orange'       => [modele_triangles_html(), modele_triangles_css()],
-        'M2E – Bandeau gris et or'     => [modele_gris_or_html(), modele_gris_or_css()],
+        'M2E – Triangles or'           => [modele_triangles_html(), modele_triangles_css()],
+        'M2E – Liseré or'              => [modele_gris_or_html(), modele_gris_or_css()],
         'M2E – Vagues'                 => [modele_vagues_html(), modele_vagues_css()],
         'M2E – Cadre bleu nuit'        => [modele_cadre_html(), modele_cadre_css()],
     ];
@@ -202,7 +202,7 @@ function modele_m2e_html(): string
     // Mise en page reprise du certificat de référence : cadre sombre, coins dorés étoilés,
     // deux emblèmes ronds, en-tête officiel, texte à champs pointillés, sceau doré à ruban.
     return <<<'HTML'
-<!-- m2e:v4 -->
+<!-- m2e:v5 -->
 <div class="cert">
   <div class="cert-papier">
     <div class="pointilles"></div>
@@ -247,16 +247,16 @@ HTML;
 function modele_m2e_css(): string
 {
     return <<<'CSS'
-.cert { position:absolute; inset:0; background:#3b3a44; padding:6mm; }
+.cert { position:absolute; inset:0; background:#0f3048; padding:6mm; }
 .cert-papier { position:relative; width:100%; height:100%; background:#fff; overflow:hidden;
                font-family:'Times New Roman', Times, serif; color:#1d1d1d; }
 .pointilles { position:absolute; inset:6mm; border:0.45mm dashed #a7a7a7; }
 
 /* Coins dorés en équerre, avec étoile */
 .coin { position:absolute; width:30mm; height:30mm; }
-.coin::before { content:''; position:absolute; inset:0; border:5mm solid #b8935a; }
+.coin::before { content:''; position:absolute; inset:0; border:5mm solid #c9a12f; }
 .coin::after  { content:''; position:absolute; inset:1.6mm; border:0.5mm solid #fff; }
-.coin span { position:absolute; color:#b8935a; font-size:13pt; line-height:1; }
+.coin span { position:absolute; color:#c9a12f; font-size:13pt; line-height:1; }
 .coin.hg { top:0; left:0; }  .coin.hg::before, .coin.hg::after { border-right:0; border-bottom:0; }
 .coin.hd { top:0; right:0; } .coin.hd::before, .coin.hd::after { border-left:0; border-bottom:0; }
 .coin.bg { bottom:0; left:0; } .coin.bg::before, .coin.bg::after { border-right:0; border-top:0; }
@@ -277,7 +277,7 @@ function modele_m2e_css(): string
 .ministere { font-size:13.5pt; margin-top:1mm; }
 .centre { font-family:'Great Vibes', 'Brush Script MT', cursive; font-size:27pt; color:#1a4a6b; margin-top:1.5mm; line-height:1.1; }
 .entete h1 { margin:1mm 0 0; font-family:'Montserrat', 'Arial Black', Arial, sans-serif; font-weight:800; font-size:24pt;
-             text-transform:uppercase; color:#2c2b36; letter-spacing:0.2mm; white-space:nowrap; }
+             text-transform:uppercase; color:#1a4a6b; letter-spacing:0.2mm; white-space:nowrap; }
 
 /* Texte */
 .texte { position:absolute; top:63mm; left:24mm; right:24mm; font-size:13.5pt; line-height:2; text-align:justify; }
