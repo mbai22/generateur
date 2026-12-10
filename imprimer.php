@@ -69,6 +69,9 @@ $hauteur = $paysage ? '210mm' : '297mm';
 <head>
 <meta charset="utf-8">
 <title><?= e($titre) ?></title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@800&display=swap">
 <style>
     @page { size: A4 <?= $paysage ? 'landscape' : 'portrait' ?>; margin: 0; }
     * { box-sizing: border-box; }
@@ -108,5 +111,19 @@ $hauteur = $paysage ? '210mm' : '297mm';
             </div>
         <?php endforeach; ?>
     </div>
+    <script>
+    // Si un texte long risque de toucher le bas de page (sceau, signatures), on réduit sa taille.
+    document.fonts.ready.then(function () {
+        document.querySelectorAll('.page').forEach(function (page) {
+            var texte = page.querySelector('.texte'), obstacle = page.querySelector('.sceau, .signatures');
+            if (!texte || !obstacle) return;
+            var taille = parseFloat(getComputedStyle(texte).fontSize);
+            while (texte.getBoundingClientRect().bottom > obstacle.getBoundingClientRect().top - 6 && taille > 9) {
+                taille -= 0.5;
+                texte.style.fontSize = taille + 'px';
+            }
+        });
+    });
+    </script>
 </body>
 </html>

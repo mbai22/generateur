@@ -10,6 +10,7 @@ return [
     'app_nom'       => 'M2E Attestations',
     'organisme'     => 'M2E École Polytechnique',
     'lieu_defaut'   => "N'Djamena",          // lieu pré-rempli (formation et « Fait à »)
+    'directeur'     => '',                    // nom du Directeur Général imprimé au-dessus de sa signature
     'objectif_annuel' => 200,                 // attestations visées par an (jauge du tableau de bord)
 
     // --- Base de données -------------------------------------------------

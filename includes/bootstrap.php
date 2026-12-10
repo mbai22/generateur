@@ -110,17 +110,17 @@ function exiger_connexion(): void
     migrer_modeles();
 }
 
-/** Mises à jour des modèles déjà enregistrés en base. */
+/**
+ * Mises à jour des modèles déjà enregistrés en base.
+ * Décembre 2026 : le modèle officiel M2E adopte la mise en page du certificat de référence
+ * (emblèmes M2E et ONAPE, coins dorés, sceau à ruban). Repère de version : <!-- m2e:v2 -->.
+ */
 function migrer_modeles(): void
 {
-    // Décembre 2026 : le drapeau du Tchad est remplacé par le logo ONAPE.
-    $st = db()->query("SELECT id, html, css FROM modeles WHERE html LIKE '%class=\"drapeau\"%'");
-    foreach ($st->fetchAll() as $m) {
-        $html = str_replace('<div class="drapeau" aria-hidden="true"></div>',
-                            '<img class="partenaire" src="assets/logo-onape.jpg" alt="ONAPE">', $m['html']);
-        $css = $m['css'] . "\n.partenaire { width:26mm; height:26mm; border-radius:50%; object-fit:contain; }";
+    $st = db()->query("SELECT id FROM modeles WHERE nom = 'M2E – Attestation officielle' AND html NOT LIKE '%m2e:v2%'");
+    foreach ($st->fetchAll(PDO::FETCH_COLUMN) as $id) {
         db()->prepare('UPDATE modeles SET html = ?, css = ?, modifie_le = ? WHERE id = ?')
-            ->execute([$html, $css, date('Y-m-d H:i:s'), $m['id']]);
+            ->execute([modele_m2e_html(), modele_m2e_css(), date('Y-m-d H:i:s'), $id]);
     }
 }
 
@@ -193,6 +193,7 @@ function variables_modele(): array
         'organisme'       => "Nom de l'organisme",
         'competences'     => 'Modules / compétences de la formation, séparés par des virgules',
         'mention'         => 'Mention du participant (facultative)',
+        'directeur'       => 'Nom du Directeur Général (config.php)',
     ];
 }
 
@@ -228,6 +229,7 @@ function valeurs_attestation(array $lot, array $attestation): array
         'organisme'       => $CONFIG['organisme'],
         'competences'     => competences_texte($lot['competences'] ?? ''),
         'mention'         => $attestation['mention'] ?? '',
+        'directeur'       => $CONFIG['directeur'] ?? '',
     ];
 }
 
@@ -264,4 +266,5 @@ function periode_courte(?string $debut, ?string $fin): string
     return ($fin && $fin !== $debut) ? $d . ' → ' . date('d/m/Y', strtotime($fin)) : $d;
 }
 
+require_once __DIR__ . '/schema.php';
 require __DIR__ . '/layout.php';

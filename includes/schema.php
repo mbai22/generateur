@@ -104,55 +104,49 @@ function formations_m2e(): array
 
 function modele_m2e_html(): string
 {
+    // Mise en page reprise du certificat de référence : cadre sombre, coins dorés étoilés,
+    // deux emblèmes ronds, en-tête officiel, texte à champs pointillés, sceau doré à ruban.
     return <<<'HTML'
-<div class="m2e">
-  <div class="coin hg"></div><div class="coin hd"></div><div class="coin bg"></div><div class="coin bd"></div>
+<!-- m2e:v2 -->
+<div class="cert">
+  <div class="cert-papier">
+    <div class="pointilles"></div>
+    <div class="coin hg"><span>★</span></div><div class="coin hd"><span>★</span></div>
+    <div class="coin bg"><span>★</span></div><div class="coin bd"><span>★</span></div>
 
-  <header class="entete">
-    <img class="logo" src="assets/logo-m2e.png" alt="M2E École Polytechnique">
-    <div class="etat">
+    <div class="embleme gauche"><img src="assets/logo-m2e.png" alt="M2E École Polytechnique"></div>
+    <div class="embleme droite"><img src="assets/logo-onape.jpg" alt="ONAPE"></div>
+
+    <header class="entete">
       <div class="pays">République du Tchad</div>
-      <div class="devise">Unité – Travail – Progrès</div>
-      <div class="sep"></div>
-      <div class="ecole">M2E École Polytechnique</div>
-      <div class="agrement">Centre de formation professionnelle aux métiers du BTP</div>
+      <div class="ministere">Ministère de la Formation Professionnelle et des Petits Métiers</div>
+      <div class="centre">M2E École Polytechnique</div>
+      <h1>Attestation de fin de formation</h1>
+    </header>
+
+    <div class="texte">
+      <p>Le Directeur Général de l'école M2E École Polytechnique certifie que le (la) nommé(e) : <b class="champ nom">{{nom}}</b>
+      a participé avec assiduité aux séances de formation professionnelle spécialisée en <b class="champ">{{formation}}</b>
+      organisée {{periode}}{{#lieu}} à <b class="champ">{{lieu}}</b>/Tchad{{/lieu}}{{#duree}}, d'une durée de <b class="champ">{{duree}}</b>{{/duree}}{{#competences}},
+      comportant les modules suivants : {{competences}}{{/competences}}.{{#mention}} Avec mention : <b class="champ">{{mention}}</b>.{{/mention}}</p>
+      <p class="foi">En foi de quoi, la présente attestation lui est délivrée pour servir et valoir ce que de droit.</p>
+      <p class="fait">Fait à <b class="champ">{{lieu_delivrance}}</b> le <b class="champ">{{date_delivrance}}</b></p>
     </div>
-    <img class="partenaire" src="assets/logo-onape.jpg" alt="ONAPE">
-  </header>
 
-  <h1>Attestation de fin de formation</h1>
-  <div class="soustitre">Formation professionnelle qualifiante</div>
+    <div class="signature recipiendaire"><div class="ligne"></div>Le Récipiendaire</div>
 
-  <div class="corps">
-    <p>Le Directeur Général de <strong>M2E École Polytechnique</strong> atteste que</p>
-    <p class="nom">{{nom}}</p>
-    <p>a suivi avec assiduité et achevé avec succès la formation professionnelle en</p>
-    <p class="formation">{{formation}}</p>
-    <p>organisée {{periode}}{{#lieu}} à {{lieu}}{{/lieu}}{{#duree}}, d'une durée de {{duree}} (20 % de théorie, 80 % de pratique){{/duree}}{{#competences}}, portant sur : {{competences}}{{/competences}}.</p>
-    {{#mention}}<p class="mention">Mention : <strong>{{mention}}</strong></p>{{/mention}}
-    <p class="foi">En foi de quoi, la présente attestation lui est délivrée pour servir et valoir ce que de droit.</p>
+    <div class="sceau">
+      <div class="ruban"></div>
+      <div class="medaille"><div class="medaille-coeur"><span>★ ★ ★</span><b>M2E</b></div></div>
+    </div>
+
+    <div class="signature directeur">
+      <div class="signataire">{{directeur}}</div>
+      <div class="ligne"></div>Le Directeur Général
+    </div>
+
+    <div class="numero">Enregistrée sous le N° {{numero}}</div>
   </div>
-
-  <div class="signatures">
-    <div class="bloc">
-      <div class="ligne"></div>
-      <div>Le Récipiendaire</div>
-    </div>
-    <div class="sceau"><div class="sceau-int"><span>★ ★ ★</span><b>M2E</b><span>Polytechnique</span></div></div>
-    <div class="bloc">
-      <div class="fait">Fait à {{lieu_delivrance}}, le {{date_delivrance}}</div>
-      <div class="ligne"></div>
-      <div>Le Directeur Général</div>
-    </div>
-  </div>
-
-  <div class="numero">Enregistrée sous le N° {{numero}}</div>
-
-  <footer class="bandeau">
-    <span>Digangali – 9<sup>e</sup> Arrondissement, N'Djamena</span>
-    <span>(+235) 66 30 88 15</span>
-    <span>m2e.ecole.polytech@gmail.com</span>
-  </footer>
 </div>
 HTML;
 }
@@ -160,55 +154,66 @@ HTML;
 function modele_m2e_css(): string
 {
     return <<<'CSS'
-.m2e { position:absolute; inset:0; font-family:Georgia, 'Times New Roman', serif; color:#1b2333; background:#fff; }
-.m2e::before { content:''; position:absolute; inset:7mm; border:2.2mm solid #1a4a6b; }
-.m2e::after { content:''; position:absolute; inset:11mm; border:0.5mm solid #c9a12f; }
-.coin { position:absolute; width:22mm; height:22mm; z-index:2; }
-.coin.hg { top:7mm; left:7mm; background:linear-gradient(135deg, #c9a12f 50%, transparent 50%); }
-.coin.hd { top:7mm; right:7mm; background:linear-gradient(225deg, #c9a12f 50%, transparent 50%); }
-.coin.bg { bottom:7mm; left:7mm; background:linear-gradient(45deg, #c9a12f 50%, transparent 50%); }
-.coin.bd { bottom:7mm; right:7mm; background:linear-gradient(315deg, #c9a12f 50%, transparent 50%); }
+.cert { position:absolute; inset:0; background:#3b3a44; padding:6mm; }
+.cert-papier { position:relative; width:100%; height:100%; background:#fff; overflow:hidden;
+               font-family:'Times New Roman', Times, serif; color:#1d1d1d; }
+.pointilles { position:absolute; inset:6mm; border:0.45mm dashed #a7a7a7; }
 
-.entete { position:absolute; top:15mm; left:22mm; right:22mm; display:flex; align-items:center; justify-content:space-between; z-index:3; }
-.logo { width:52mm; height:auto; }
-.etat { text-align:center; font-family:Arial, Helvetica, sans-serif; }
-.pays { font-size:12pt; font-weight:bold; text-transform:uppercase; letter-spacing:1px; color:#1a4a6b; }
-.devise { font-size:9pt; font-style:italic; color:#555; }
-.sep { width:30mm; height:0.6mm; background:#c9a12f; margin:2mm auto; }
-.ecole { font-size:13pt; font-weight:bold; color:#1a4a6b; }
-.agrement { font-size:8.5pt; color:#555; }
-.partenaire { width:26mm; height:26mm; border-radius:50%; object-fit:contain; }
+/* Coins dorés en équerre, avec étoile */
+.coin { position:absolute; width:30mm; height:30mm; }
+.coin::before { content:''; position:absolute; inset:0; border:5mm solid #b8935a; }
+.coin::after  { content:''; position:absolute; inset:1.6mm; border:0.5mm solid #fff; }
+.coin span { position:absolute; color:#b8935a; font-size:13pt; line-height:1; }
+.coin.hg { top:0; left:0; }  .coin.hg::before, .coin.hg::after { border-right:0; border-bottom:0; }
+.coin.hd { top:0; right:0; } .coin.hd::before, .coin.hd::after { border-left:0; border-bottom:0; }
+.coin.bg { bottom:0; left:0; } .coin.bg::before, .coin.bg::after { border-right:0; border-top:0; }
+.coin.bd { bottom:0; right:0; } .coin.bd::before, .coin.bd::after { border-left:0; border-top:0; }
+.coin.hg span { top:7mm; left:7mm; }   .coin.hd span { top:7mm; right:7mm; }
+.coin.bg span { bottom:7mm; left:7mm; } .coin.bd span { bottom:7mm; right:7mm; }
 
-h1 { position:absolute; top:44mm; left:0; right:0; margin:0; text-align:center; font-family:Arial, Helvetica, sans-serif;
-     font-size:27pt; font-weight:900; text-transform:uppercase; letter-spacing:1.5px; color:#1a4a6b; }
-.soustitre { position:absolute; top:56.5mm; left:0; right:0; text-align:center; font-family:Arial, Helvetica, sans-serif;
-             font-size:11pt; color:#c9a12f; font-weight:bold; letter-spacing:3px; text-transform:uppercase; }
+/* Emblèmes ronds */
+.embleme { position:absolute; top:11mm; width:31mm; height:31mm; border-radius:50%; background:#fff; overflow:hidden;
+           display:flex; align-items:center; justify-content:center; box-shadow:0 0 0 0.5mm #d9d9d9; }
+.embleme.gauche { left:21mm; } .embleme.droite { right:21mm; }
+.embleme.gauche img { width:92%; }
+.embleme.droite img { width:100%; height:100%; object-fit:cover; }
 
-.corps { position:absolute; top:64mm; left:30mm; right:30mm; text-align:center; font-size:12pt; line-height:1.4; }
-.corps p { margin:1.2mm 0; }
-.nom { font-size:24pt; font-weight:bold; font-style:italic; color:#1a4a6b; margin:2mm auto !important;
-       display:inline-block; padding:0 10mm 1mm; border-bottom:0.6mm solid #c9a12f; }
-.formation { font-family:Arial, Helvetica, sans-serif; font-size:17pt; font-weight:bold; color:#c9a12f; text-transform:uppercase; letter-spacing:1px; }
-.mention { font-size:13pt; }
-.foi { font-style:italic; margin-top:2.5mm !important; }
+/* En-tête */
+.entete { position:absolute; top:9mm; left:58mm; right:58mm; text-align:center; }
+.pays { font-size:17pt; }
+.ministere { font-size:13.5pt; margin-top:1mm; }
+.centre { font-family:'Great Vibes', 'Brush Script MT', cursive; font-size:27pt; color:#1a4a6b; margin-top:1.5mm; line-height:1.1; }
+.entete h1 { margin:1mm 0 0; font-family:'Montserrat', 'Arial Black', Arial, sans-serif; font-weight:800; font-size:24pt;
+             text-transform:uppercase; color:#2c2b36; letter-spacing:0.2mm; white-space:nowrap; }
 
-.signatures { position:absolute; left:30mm; right:30mm; bottom:25mm; display:flex; justify-content:space-between; align-items:flex-end;
-              font-family:Arial, Helvetica, sans-serif; font-size:11pt; font-weight:bold; color:#1a4a6b; }
-.bloc { width:70mm; text-align:center; }
-.fait { font-weight:normal; color:#1b2333; font-family:Georgia, serif; margin-bottom:10mm; }
-.ligne { border-top:0.4mm solid #1b2333; margin:0 6mm 1.5mm; }
-.bloc:first-child .ligne { margin-top:18mm; }
-.sceau { width:28mm; height:28mm; border-radius:50%; background:radial-gradient(circle, #e2c26a 0 55%, #c9a12f 56% 100%);
-         display:flex; align-items:center; justify-content:center; box-shadow:0 0 0 1mm #fff, 0 0 0 1.6mm #c9a12f; }
-.sceau-int { width:21mm; height:21mm; border-radius:50%; border:0.4mm dashed #1a4a6b; display:flex; flex-direction:column;
-             align-items:center; justify-content:center; color:#1a4a6b; font-family:Arial, sans-serif; line-height:1.1; }
-.sceau-int b { font-size:12pt; }
-.sceau-int span { font-size:5.5pt; text-transform:uppercase; }
+/* Texte */
+.texte { position:absolute; top:63mm; left:24mm; right:24mm; font-size:13.5pt; line-height:2; text-align:justify; }
+.texte p { margin:0 0 2.5mm; }
+.champ { font-weight:bold; border-bottom:0.35mm dotted #555; padding:0 1mm; }
+.champ.nom { font-size:15pt; }
+.foi { margin-top:5mm !important; }
+.fait { text-align:right; padding-right:30mm; margin-top:4mm !important; }
 
-.numero { position:absolute; left:0; right:0; text-align:center; bottom:20.5mm; font-family:Arial, sans-serif; font-size:8.5pt; color:#555; }
-.bandeau { position:absolute; left:11.5mm; right:11.5mm; bottom:11.5mm; height:8mm; background:#1a4a6b; color:#fff;
-           display:flex; justify-content:center; gap:12mm; align-items:center; font-family:Arial, sans-serif; font-size:8.5pt; z-index:1; }
-.bandeau sup { font-size:6pt; }
+/* Signatures et sceau */
+.signature { position:absolute; bottom:23mm; width:62mm; text-align:center; font-size:12.5pt; }
+.signature .ligne { border-top:0.35mm solid #1d1d1d; margin-bottom:1.5mm; }
+.recipiendaire { left:44mm; }
+.directeur { right:44mm; }
+.signataire { font-family:'Great Vibes', 'Brush Script MT', cursive; font-size:15pt; min-height:6mm; line-height:1; margin-bottom:1mm; }
+.sceau { position:absolute; left:50%; bottom:14mm; width:52mm; height:30mm; transform:translateX(-50%); }
+.ruban { position:absolute; left:0; right:0; top:15mm; height:8mm;
+         background:linear-gradient(180deg, #f3d77c, #c9a12f 55%, #9c7a1f);
+         clip-path:polygon(0 0, 100% 0, 94% 50%, 100% 100%, 0 100%, 6% 50%); }
+.medaille { position:absolute; left:50%; top:0; width:28mm; height:28mm; transform:translateX(-50%); border-radius:50%;
+            background:radial-gradient(circle at 35% 30%, #fbe7a1, #d4ac3d 45%, #9c7a1f 75%, #e3c25e 100%);
+            display:flex; align-items:center; justify-content:center; box-shadow:0 0.6mm 1.2mm rgba(0,0,0,.35); }
+.medaille-coeur { width:19mm; height:19mm; border-radius:50%; background:radial-gradient(circle at 40% 35%, #3a3a3a, #0d0d0d 70%);
+                  border:0.6mm solid #f3d77c; color:#e3c25e; display:flex; flex-direction:column; align-items:center; justify-content:center;
+                  font-family:Arial, sans-serif; line-height:1.15; }
+.medaille-coeur span { font-size:5pt; letter-spacing:0.5mm; }
+.medaille-coeur b { font-size:10pt; letter-spacing:0.3mm; }
+
+.numero { position:absolute; left:24mm; bottom:12mm; font-size:8.5pt; font-weight:bold; }
 CSS;
 }
 
