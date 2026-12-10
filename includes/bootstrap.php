@@ -1,0 +1,267 @@
+<?php
+declare(strict_types=1);
+
+define('RACINE', dirname(__DIR__));
+
+if (!is_file(RACINE . '/config.php')) {
+    http_response_code(500);
+    exit('Fichier config.php manquant : copiez config.example.php en config.php.');
+}
+$CONFIG = require RACINE . '/config.php';
+
+date_default_timezone_set($CONFIG['fuseau'] ?? 'UTC');
+mb_internal_encoding('UTF-8');
+
+session_set_cookie_params([
+    'httponly' => true,
+    'samesite' => 'Lax',
+    'secure'   => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+]);
+session_start();
+
+/* ------------------------------------------------------------------ */
+/* Base de données                                                      */
+/* ------------------------------------------------------------------ */
+
+function db(): PDO
+{
+    static $pdo = null;
+    global $CONFIG;
+    if ($pdo) {
+        return $pdo;
+    }
+    $options = [
+        PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+    ];
+    if ($CONFIG['db_driver'] === 'mysql') {
+        $dsn = sprintf('mysql:host=%s;dbname=%s;charset=utf8mb4', $CONFIG['db_host'], $CONFIG['db_name']);
+        $pdo = new PDO($dsn, $CONFIG['db_user'], $CONFIG['db_pass'], $options);
+    } else {
+        $dossier = dirname($CONFIG['db_sqlite']);
+        if (!is_dir($dossier)) {
+            mkdir($dossier, 0775, true);
+        }
+        $pdo = new PDO('sqlite:' . $CONFIG['db_sqlite'], null, null, $options);
+        $pdo->exec('PRAGMA foreign_keys = ON');
+    }
+    return $pdo;
+}
+
+function db_est_mysql(): bool
+{
+    global $CONFIG;
+    return $CONFIG['db_driver'] === 'mysql';
+}
+
+function db_installee(): bool
+{
+    try {
+        db()->query('SELECT 1 FROM utilisateurs LIMIT 1');
+        return true;
+    } catch (PDOException $e) {
+        return false;
+    }
+}
+
+/* ------------------------------------------------------------------ */
+/* Sécurité                                                             */
+/* ------------------------------------------------------------------ */
+
+function e(?string $texte): string
+{
+    return htmlspecialchars((string) $texte, ENT_QUOTES, 'UTF-8');
+}
+
+function csrf_jeton(): string
+{
+    if (empty($_SESSION['csrf'])) {
+        $_SESSION['csrf'] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION['csrf'];
+}
+
+function csrf_champ(): string
+{
+    return '<input type="hidden" name="csrf" value="' . e(csrf_jeton()) . '">';
+}
+
+function csrf_verifier(): void
+{
+    if (!hash_equals(csrf_jeton(), (string) ($_POST['csrf'] ?? ''))) {
+        http_response_code(400);
+        exit('Jeton de sécurité invalide. Rechargez la page et réessayez.');
+    }
+}
+
+function utilisateur(): ?array
+{
+    return $_SESSION['utilisateur'] ?? null;
+}
+
+function exiger_connexion(): void
+{
+    if (!db_installee()) {
+        rediriger('install.php');
+    }
+    if (!utilisateur()) {
+        rediriger('login.php');
+    }
+    migrer_modeles();
+}
+
+/** Mises à jour des modèles déjà enregistrés en base. */
+function migrer_modeles(): void
+{
+    // Décembre 2026 : le drapeau du Tchad est remplacé par le logo ONAPE.
+    $st = db()->query("SELECT id, html, css FROM modeles WHERE html LIKE '%class=\"drapeau\"%'");
+    foreach ($st->fetchAll() as $m) {
+        $html = str_replace('<div class="drapeau" aria-hidden="true"></div>',
+                            '<img class="partenaire" src="assets/logo-onape.jpg" alt="ONAPE">', $m['html']);
+        $css = $m['css'] . "\n.partenaire { width:26mm; height:26mm; border-radius:50%; object-fit:contain; }";
+        db()->prepare('UPDATE modeles SET html = ?, css = ?, modifie_le = ? WHERE id = ?')
+            ->execute([$html, $css, date('Y-m-d H:i:s'), $m['id']]);
+    }
+}
+
+function rediriger(string $url): never
+{
+    header('Location: ' . $url);
+    exit;
+}
+
+function flash(?string $message = null, string $type = 'succes'): ?array
+{
+    if ($message !== null) {
+        $_SESSION['flash'] = ['message' => $message, 'type' => $type];
+        return null;
+    }
+    $f = $_SESSION['flash'] ?? null;
+    unset($_SESSION['flash']);
+    return $f;
+}
+
+/* ------------------------------------------------------------------ */
+/* Dates en français                                                    */
+/* ------------------------------------------------------------------ */
+
+function date_fr(?string $date): string
+{
+    if (!$date) {
+        return '';
+    }
+    $mois = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet',
+             'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+    $t = strtotime($date);
+    if ($t === false) {
+        return $date;
+    }
+    $jour = (int) date('j', $t);
+    return ($jour === 1 ? '1er' : (string) $jour) . ' ' . $mois[(int) date('n', $t) - 1] . ' ' . date('Y', $t);
+}
+
+function periode_fr(?string $debut, ?string $fin): string
+{
+    if (!$debut) {
+        return '';
+    }
+    if (!$fin || $fin === $debut) {
+        return 'le ' . date_fr($debut);
+    }
+    return 'du ' . date_fr($debut) . ' au ' . date_fr($fin);
+}
+
+/* ------------------------------------------------------------------ */
+/* Modèles d'attestation                                                */
+/* ------------------------------------------------------------------ */
+
+/** Variables disponibles dans un modèle, avec leur description. */
+function variables_modele(): array
+{
+    return [
+        'nom'             => 'Nom complet du participant',
+        'formation'       => 'Intitulé de la formation',
+        'date_debut'      => 'Date de début (ex. 2 décembre 2026)',
+        'date_fin'        => 'Date de fin',
+        'periode'         => '« du … au … » ou « le … »',
+        'duree'           => 'Durée (ex. 40 heures)',
+        'lieu'            => 'Lieu de la formation',
+        'formateur'       => 'Formateur / intervenant',
+        'date_delivrance' => 'Date de délivrance',
+        'lieu_delivrance' => 'Lieu de délivrance (« Fait à … »)',
+        'numero'          => "Numéro unique de l'attestation",
+        'organisme'       => "Nom de l'organisme",
+        'competences'     => 'Modules / compétences de la formation, séparés par des virgules',
+        'mention'         => 'Mention du participant (facultative)',
+    ];
+}
+
+/**
+ * Remplace les {{variables}} du modèle par les valeurs (échappées).
+ * Un bloc {{#variable}}…{{/variable}} n'est affiché que si la variable est renseignée.
+ */
+function rendre_modele(string $html, array $valeurs): string
+{
+    $html = preg_replace_callback('/\{\{#([a-z_]+)\}\}(.*?)\{\{\/\1\}\}/s', function ($m) use ($valeurs) {
+        return trim((string) ($valeurs[$m[1]] ?? '')) !== '' ? $m[2] : '';
+    }, $html);
+    return preg_replace_callback('/\{\{\s*([a-z_]+)\s*\}\}/', function ($m) use ($valeurs) {
+        return array_key_exists($m[1], $valeurs) ? e((string) $valeurs[$m[1]]) : $m[0];
+    }, $html);
+}
+
+function valeurs_attestation(array $lot, array $attestation): array
+{
+    global $CONFIG;
+    return [
+        'nom'             => $attestation['nom'],
+        'numero'          => $attestation['numero'],
+        'formation'       => $lot['formation'],
+        'date_debut'      => date_fr($lot['date_debut']),
+        'date_fin'        => date_fr($lot['date_fin']),
+        'periode'         => periode_fr($lot['date_debut'], $lot['date_fin']),
+        'duree'           => $lot['duree'],
+        'lieu'            => $lot['lieu'],
+        'formateur'       => $lot['formateur'],
+        'date_delivrance' => date_fr($lot['date_delivrance']),
+        'lieu_delivrance' => $lot['lieu_delivrance'],
+        'organisme'       => $CONFIG['organisme'],
+        'competences'     => competences_texte($lot['competences'] ?? ''),
+        'mention'         => $attestation['mention'] ?? '',
+    ];
+}
+
+/** « Construction des murs\nPose de pavés » → « construction des murs, pose de pavés » */
+function competences_texte(?string $liste): string
+{
+    $items = array_filter(array_map('trim', preg_split('/\R/u', (string) $liste)));
+    $items = array_map(fn ($c) => mb_strtolower(mb_substr($c, 0, 1)) . mb_substr($c, 1), $items);
+    return implode(', ', $items);
+}
+
+/** Découpe une ligne « Nom ; Mention » (ou deux colonnes collées depuis Excel). */
+function decouper_participant(string $ligne): array
+{
+    $parties = preg_split('/\s*[;\t|]\s*/u', trim($ligne), 2);
+    $nom = trim(preg_replace('/\s+/u', ' ', $parties[0] ?? ''));
+    $mention = trim(preg_replace('/\s+/u', ' ', $parties[1] ?? ''));
+    return [$nom, $mention];
+}
+
+function numero_attestation(int $id, string $date): string
+{
+    global $CONFIG;
+    return sprintf('%s-%s-%05d', $CONFIG['prefixe_numero'] ?? 'ATT', date('Y', strtotime($date) ?: time()), $id);
+}
+
+/** « 01/09/2026 → 30/11/2026 » pour les tableaux. */
+function periode_courte(?string $debut, ?string $fin): string
+{
+    if (!$debut) {
+        return '—';
+    }
+    $d = date('d/m/Y', strtotime($debut));
+    return ($fin && $fin !== $debut) ? $d . ' → ' . date('d/m/Y', strtotime($fin)) : $d;
+}
+
+require __DIR__ . '/layout.php';

@@ -1,0 +1,7 @@
+# Apache (Hostinger) : protections de base
+Options -Indexes
+DirectoryIndex index.php
+
+<FilesMatch "^(config\.php|config\.example\.php|README\.md|\.git.*)$">
+    Require all denied
+</FilesMatch>

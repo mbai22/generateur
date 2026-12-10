@@ -1,0 +1,7 @@
+# Seules les images sont servies ; aucun script n'est exécuté ici.
+<FilesMatch "\.(?i:php\d?|phtml|phar|cgi|pl|py|sh)$">
+    Require all denied
+</FilesMatch>
+<FilesMatch "^(?!.*\.(?i:png|jpe?g|webp)$).+$">
+    Require all denied
+</FilesMatch>
