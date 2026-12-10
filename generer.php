@@ -85,10 +85,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ]);
         $lotId = (int) $pdo->lastInsertId();
 
-        $ins = $pdo->prepare('INSERT INTO attestations (lot_id, nom, mention, cree_le) VALUES (?,?,?,?)');
+        $ins = $pdo->prepare('INSERT INTO attestations (lot_id, nom, mention, jeton, cree_le) VALUES (?,?,?,?,?)');
         $num = $pdo->prepare('UPDATE attestations SET numero = ? WHERE id = ?');
         foreach ($participants as [$nom, $mention]) {
-            $ins->execute([$lotId, $nom, $mention ?: null, $maintenant]);
+            $ins->execute([$lotId, $nom, $mention ?: null, nouveau_jeton(), $maintenant]);
             $id = (int) $pdo->lastInsertId();
             $num->execute([numero_attestation($id, $v['date_delivrance']), $id]);
         }

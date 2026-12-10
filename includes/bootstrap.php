@@ -175,6 +175,39 @@ function exiger_connexion(): void
         rediriger('login.php');
     }
     migrer_modeles();
+    migrer_jetons();
+}
+
+/** Jeton aléatoire et imprévisible qui identifie une attestation dans son code QR (64 bits). */
+function nouveau_jeton(): string
+{
+    return bin2hex(random_bytes(8));
+}
+
+/** Ajoute la colonne « jeton » aux bases créées avant le code QR et en donne un à chaque attestation. */
+function migrer_jetons(): void
+{
+    try {
+        db()->query('SELECT jeton FROM attestations WHERE 1 = 0');
+    } catch (PDOException) {
+        db()->exec('ALTER TABLE attestations ADD COLUMN jeton VARCHAR(32) NULL');
+    }
+    $maj = db()->prepare('UPDATE attestations SET jeton = ? WHERE id = ?');
+    foreach (db()->query('SELECT id FROM attestations WHERE jeton IS NULL')->fetchAll(PDO::FETCH_COLUMN) as $id) {
+        $maj->execute([nouveau_jeton(), $id]);
+    }
+}
+
+/** Adresse publique de vérification d'une attestation (encodée dans le code QR). */
+function url_verification(string $jeton): string
+{
+    global $CONFIG;
+    $base = rtrim((string) ($CONFIG['url_publique'] ?? ''), '/');
+    if ($base === '') {
+        $dossier = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/')), '/');
+        $base = (connexion_https() ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . $dossier;
+    }
+    return $base . '/verifier.php?c=' . rawurlencode($jeton);
 }
 
 /**
@@ -274,6 +307,7 @@ function variables_modele(): array
         'mention'         => 'Mention du participant (facultative)',
         'directeur'       => 'Nom du Directeur Général (config.php)',
         'annee'           => 'Année de délivrance (ex. 2026)',
+        'qr'              => 'Code QR de vérification d\'authenticité',
     ];
 }
 
@@ -287,7 +321,11 @@ function rendre_modele(string $html, array $valeurs): string
         return trim((string) ($valeurs[$m[1]] ?? '')) !== '' ? $m[2] : '';
     }, $html);
     return preg_replace_callback('/\{\{\s*([a-z_]+)\s*\}\}/', function ($m) use ($valeurs) {
-        return array_key_exists($m[1], $valeurs) ? e((string) $valeurs[$m[1]]) : $m[0];
+        if (!array_key_exists($m[1], $valeurs)) {
+            return $m[0];
+        }
+        // {{qr}} est un SVG produit par l'application elle-même : inséré tel quel.
+        return $m[1] === 'qr' ? (string) $valeurs[$m[1]] : e((string) $valeurs[$m[1]]);
     }, $html);
 }
 
@@ -297,6 +335,7 @@ function valeurs_attestation(array $lot, array $attestation): array
     return [
         'nom'             => $attestation['nom'],
         'numero'          => $attestation['numero'],
+        'qr'              => empty($attestation['jeton']) ? '' : qr_svg(url_verification($attestation['jeton'])),
         'formation'       => $lot['formation'],
         'date_debut'      => date_fr($lot['date_debut']),
         'date_fin'        => date_fr($lot['date_fin']),
@@ -348,4 +387,5 @@ function periode_courte(?string $debut, ?string $fin): string
 }
 
 require_once __DIR__ . '/schema.php';
+require_once __DIR__ . '/qrcode.php';
 require __DIR__ . '/layout.php';

@@ -12,7 +12,7 @@
 function modele_bleu_html(): string
 {
     return <<<'HTML'
-<!-- m2e-bleu:v1 -->
+<!-- m2e-bleu:v2 -->
 <div class="bb">
   <section class="bb-bandeau">
     <div class="bb-logos">
@@ -37,6 +37,7 @@ function modele_bleu_html(): string
     </div>
     <div class="bb-numero">N° {{numero}}</div>
   </section>
+  {{#qr}}<div class="bb-qr"><span>Scannez pour<br>vérifier l'authenticité</span>{{qr}}</div>{{/qr}}
 
   <div class="bb-motif" aria-hidden="true">
     <i class="d-haut bleu"></i><i class="rond or"></i><i class="d-bas clair"></i>
@@ -78,6 +79,8 @@ function modele_bleu_css(): string
 .bb-champ b { display:block; min-height:7mm; font-size:10.5pt; color:#23303b; text-transform:uppercase; border-bottom:0.35mm solid #23303b; padding-bottom:1mm; margin-bottom:1.2mm; }
 .bb-champ b.bb-signataire { font-family:'Great Vibes', cursive; text-transform:none; font-size:17pt; font-weight:400; }
 .bb-sceau { width:20mm; margin-bottom:-4mm; }
+.bb-qr { position:absolute; right:20mm; bottom:5mm; display:flex; align-items:center; gap:2.5mm; font-size:6.5pt; line-height:1.35; color:#8a949d; text-align:right; text-transform:uppercase; letter-spacing:0.2mm; }
+.bb-qr svg { display:block; width:15mm; height:15mm; }
 .bb-numero { position:absolute; left:0; bottom:8mm; font-size:7.5pt; color:#8a949d; letter-spacing:0.3mm; }
 
 .bb-motif { position:absolute; right:20mm; top:96mm; width:54mm; height:92mm; display:grid; grid-template-columns:repeat(3, 1fr); grid-auto-rows:1fr; gap:2mm; }
@@ -99,7 +102,7 @@ CSS;
 function modele_or_html(): string
 {
     return <<<'HTML'
-<!-- m2e-or:v1 -->
+<!-- m2e-or:v2 -->
 <div class="eo">
   <div class="eo-bande" aria-hidden="true">
     <i class="h"></i><i class="v"></i><i class="d1"></i><i class="v"></i><i class="h"></i><i class="d2"></i>
@@ -130,6 +133,7 @@ function modele_or_html(): string
     </div>
     <div class="eo-numero">Attestation N° {{numero}}</div>
   </div>
+  {{#qr}}<div class="eo-qr">{{qr}}<span>Vérifier l'authenticité</span></div>{{/qr}}
 </div>
 HTML;
 }
@@ -164,6 +168,9 @@ function modele_or_css(): string
 .eo-ecole { font-size:10pt; color:#6d6d6d; }
 .eo-sceau { display:flex; align-items:center; gap:4mm; margin-right:8mm; font-family:'Cormorant Garamond', Georgia, serif; font-size:12pt; color:#3d3d3d; }
 .eo-sceau img { width:24mm; }
+.eo-qr { position:absolute; right:13mm; bottom:12mm; width:30mm; padding:2.5mm 2.5mm 2mm; background:#fff; border:0.4mm solid #c9a24a; text-align:center;
+         font-family:'Montserrat', Arial, sans-serif; font-size:6pt; letter-spacing:0.2mm; text-transform:uppercase; color:#8a7232; z-index:2; }
+.eo-qr svg { display:block; width:100%; height:auto; margin-bottom:1.2mm; }
 .eo-numero { position:absolute; left:0; bottom:11mm; font-family:'Montserrat', Arial, sans-serif; font-size:7.5pt; color:#9a9a9a; letter-spacing:0.3mm; }
 CSS;
 }

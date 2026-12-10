@@ -61,6 +61,7 @@ function creer_schema(PDO $pdo, bool $mysql): void
         numero VARCHAR(40) NULL UNIQUE,
         nom VARCHAR(200) NOT NULL,
         mention VARCHAR(80) NULL,
+        jeton VARCHAR(32) NULL,
         cree_le DATETIME NOT NULL,
         FOREIGN KEY (lot_id) REFERENCES lots(id) ON DELETE CASCADE
     )$suffix");
@@ -138,7 +139,7 @@ function modele_m2e_html(): string
     // Mise en page reprise du certificat de référence : cadre sombre, coins dorés étoilés,
     // deux emblèmes ronds, en-tête officiel, texte à champs pointillés, sceau doré à ruban.
     return <<<'HTML'
-<!-- m2e:v3 -->
+<!-- m2e:v4 -->
 <div class="cert">
   <div class="cert-papier">
     <div class="pointilles"></div>
@@ -173,6 +174,7 @@ function modele_m2e_html(): string
       <div class="ligne"></div>Le Directeur Général
     </div>
 
+    {{#qr}}<div class="qr-bloc">{{qr}}</div>{{/qr}}
     <div class="numero">Enregistrée sous le N° {{numero}}</div>
   </div>
 </div>
@@ -231,6 +233,8 @@ function modele_m2e_css(): string
 .sceau { position:absolute; left:50%; bottom:9mm; width:27mm; transform:translateX(-50%); }
 
 .numero { position:absolute; left:24mm; bottom:12mm; font-size:8.5pt; font-weight:bold; }
+.qr-bloc { position:absolute; left:24mm; bottom:17mm; width:17mm; }
+.qr-bloc svg { display:block; width:100%; height:auto; }
 CSS;
 }
 

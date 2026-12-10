@@ -320,3 +320,17 @@ body.page-connexion { min-height: 100vh; margin: 0; display: grid; place-items: 
     .cx-accroche { font-size: 1.6rem; }
     .cx-illustration, .cx-sous-titre { display: none; }
 }
+
+/* Page publique de vérification d'attestation */
+.verif { display: flex; gap: .9rem; align-items: center; padding: 1rem 1.1rem; border-radius: 16px; margin: .4rem 0 1.2rem; text-align: left; }
+.verif svg { flex: none; width: 42px; height: 42px; padding: 8px; border-radius: 50%; fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.verif strong { display: block; font-size: 1.1rem; }
+.verif span { display: block; font-size: .85rem; color: var(--muted); }
+.verif-ok { background: #e7f4ec; } .verif-ok svg { background: var(--succes); } .verif-ok strong { color: var(--succes); }
+.verif-ko { background: #fbeaea; } .verif-ko svg { background: var(--danger); } .verif-ko strong { color: var(--danger); }
+.verif-info { background: var(--bleu-clair); } .verif-info svg { background: var(--bleu); } .verif-info strong { color: var(--bleu); }
+.verif-details { display: grid; grid-template-columns: auto 1fr; gap: .55rem 1rem; margin: 0 0 1.1rem; text-align: left; font-size: .92rem; }
+.verif-details dt { color: var(--muted); }
+.verif-details dd { margin: 0; font-weight: 600; }
+.verif-details .verif-nom { color: var(--bleu-nuit); font-size: 1.05rem; }
+.verif-note { margin: 0; font-size: .8rem; color: var(--muted); text-align: left; }
