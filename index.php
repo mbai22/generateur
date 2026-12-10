@@ -135,6 +135,28 @@ page('Tableau de bord', 'accueil', function () use (
         <a class="btn" href="generer.php">Nouvelles attestations</a>
     </div>
 
+    <!-- Mobile : carte principale et raccourcis -->
+    <section class="m-carte-principale mobile-seul" aria-label="Résumé">
+        <div class="m-cp-haut">
+            <div><div class="m-cp-titre">Attestations délivrées</div><div class="m-cp-sous">M2E École Polytechnique</div></div>
+            <a class="m-cp-fleche" href="historique.php" aria-label="Voir l'historique">↗</a>
+        </div>
+        <div class="m-cp-chiffre"><?= $total ?></div>
+        <div class="m-cp-bas">
+            <div><small>En <?= e($annee) ?></small><b><?= $cetteAnnee ?> / <?= $objectif ?></b></div>
+            <div><small>Sessions</small><b><?= $sessions ?></b></div>
+            <a class="m-cp-bouton" href="generer.php">Nouvelle promo</a>
+        </div>
+    </section>
+    <div class="m-section mobile-seul"><h2>Raccourcis</h2></div>
+    <nav class="m-raccourcis mobile-seul" aria-label="Raccourcis">
+        <a href="generer.php"><span class="t1"><?= icone('generer') ?></span>Générer</a>
+        <a href="import.php"><span class="t2"><?= icone('importer') ?></span>Importer</a>
+        <a href="historique.php"><span class="t1"><?= icone('historique') ?></span>Historique</a>
+        <a href="export.php"><span class="t2"><?= icone('exporter') ?></span>Excel</a>
+    </nav>
+    <div class="m-section mobile-seul"><h2>Indicateurs</h2></div>
+
     <!-- Ligne 1 : indicateurs -->
     <div class="tdb-kpis">
         <div class="tdb-carte kpi">

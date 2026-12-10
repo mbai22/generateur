@@ -77,3 +77,17 @@ document.querySelectorAll('[data-tout-cocher]').forEach(function (maitre) {
         cases.forEach(function (c) { c.checked = maitre.checked; });
     });
 });
+
+// Mobile : chaque cellule reçoit le titre de sa colonne (affiché quand les tableaux deviennent des cartes).
+document.querySelectorAll('table').forEach(function (table) {
+    var titres = Array.prototype.map.call(table.querySelectorAll('thead th'), function (th) { return th.textContent.trim(); });
+    if (!titres.length) { return; }
+    table.querySelectorAll('tbody tr').forEach(function (tr) {
+        Array.prototype.forEach.call(tr.children, function (td, i) { td.setAttribute('data-label', titres[i] || ''); });
+    });
+});
+
+// Mobile : la feuille « Plus » se ferme quand on choisit un lien ou qu'on appuie sur Échap.
+document.querySelectorAll('.m-menu').forEach(function (menu) {
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { menu.open = false; } });
+});

@@ -12,6 +12,13 @@ function icone(string $nom): string
         'importer'    => '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/>',
         'utilisateurs' => '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.6.9 2.6 2.6 3 5.2"/>',
         'journal'     => '<path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+        'recherche'   => '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+        'cloche'      => '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+        'menu'        => '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
+        'compte'      => '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.4 4.3-6.5 8-6.5s7 2.1 8 6.5"/>',
+        'retour'      => '<path d="M15 5l-7 7 7 7"/>',
+        'exporter'    => '<path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 17v3h16v-3"/>',
+        'sortie'      => '<path d="M15 4h4v16h-4"/><path d="M10 8l-4 4 4 4M6 12h10"/>',
         'sauvegardes' => '<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
     ];
     return '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
@@ -81,6 +88,12 @@ function page(string $titre, string $actif, callable $contenu): void
     ], fn($m) => peut($m[1]));
     $f = flash();
     $identifiant = utilisateur()['identifiant'] ?? '';
+    // Mobile : pastille de la cloche = travail en attente (lots à valider, ou sans dates pour le secrétariat).
+    $attente = peut('valider')
+        ? ['historique.php?etat=a_valider', (int) db()->query('SELECT COUNT(*) FROM lots WHERE valide_le IS NULL')->fetchColumn(), 'lot(s) à valider']
+        : ['historique.php?etat=sans_dates', (int) db()->query('SELECT COUNT(*) FROM lots WHERE date_debut IS NULL')->fetchColumn(), 'lot(s) sans dates'];
+    $onglet = fn(string $lien, string $cle, string $libelle) => '<a href="' . e($lien) . '"' . ($cle === $actif ? ' class="actif" aria-current="page"' : '') . '>'
+        . icone($cle) . '<span>' . e($libelle) . '</span></a>';
     ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -114,10 +127,44 @@ function page(string $titre, string $actif, callable $contenu): void
             </form>
         </div>
     </aside>
+    <header class="m-entete">
+        <?php if ($actif === 'accueil'): ?>
+            <a class="avatar" href="compte.php" aria-label="Mon compte"><?= e(mb_strtoupper(mb_substr($identifiant, 0, 1))) ?></a>
+            <div class="m-salut"><small><?= (int) date('G') >= 18 ? 'Bonsoir' : 'Bonjour' ?> 👋</small><strong><?= e($identifiant) ?></strong></div>
+        <?php else: ?>
+            <a class="m-rond" href="index.php" aria-label="Retour au tableau de bord"><?= icone('retour') ?></a>
+            <div class="m-titre"><?= e($titre) ?></div>
+        <?php endif; ?>
+        <a class="m-rond" href="historique.php" aria-label="Rechercher"><?= icone('recherche') ?></a>
+        <a class="m-rond" href="<?= e($attente[0]) ?>" aria-label="<?= $attente[1] ?> <?= e($attente[2]) ?>"><?= icone('cloche') ?><?php if ($attente[1]): ?><i class="m-pastille"><?= $attente[1] ?></i><?php endif; ?></a>
+    </header>
     <main class="contenu" id="contenu" tabindex="-1">
         <?php alerte_flash($f); ?>
         <?php $contenu(); ?>
     </main>
+    <nav class="m-onglets" aria-label="Navigation mobile">
+        <?= $onglet('index.php', 'accueil', 'Accueil') ?>
+        <?= $onglet('historique.php', 'historique', 'Historique') ?>
+        <a class="m-plus<?= $actif === 'generer' ? ' actif' : '' ?>" href="generer.php" aria-label="Générer des attestations"><?= icone('generer') ?></a>
+        <?= $onglet('import.php', 'importer', 'Importer') ?>
+        <details class="m-menu">
+            <summary><?= icone('menu') ?><span>Plus</span></summary>
+            <div class="m-feuille">
+                <div class="m-feuille-compte"><span class="avatar"><?= e(mb_strtoupper(mb_substr($identifiant, 0, 1))) ?></span>
+                    <div><strong><?= e($identifiant) ?></strong><small><?= e(ROLES[role()] ?? '') ?></small></div></div>
+                <div class="m-feuille-grille">
+                    <?php foreach (array_diff_key($menu + $admin, array_flip(['index.php', 'generer.php', 'import.php', 'historique.php'])) as $lien => [$libelle, $cle]): ?>
+                        <a href="<?= e($lien) ?>"<?= $cle === $actif ? ' class="actif"' : '' ?>><?= icone($cle) ?><span><?= e($libelle) ?></span></a>
+                    <?php endforeach; ?>
+                    <a href="compte.php"<?= $actif === 'compte' ? ' class="actif"' : '' ?>><?= icone('compte') ?><span>Mon compte</span></a>
+                </div>
+                <form method="post" action="logout.php">
+                    <?= csrf_champ() ?>
+                    <button type="submit" class="m-deconnexion"><?= icone('sortie') ?> Se déconnecter</button>
+                </form>
+            </div>
+        </details>
+    </nav>
 </div>
 </body>
 </html>
