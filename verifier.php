@@ -11,7 +11,8 @@ $attestation = null;
 
 if (preg_match('/^[a-f0-9]{16}$/', $jeton) && db_installee()) {
     migrer_jetons();
-    $st = db()->prepare('SELECT a.nom, a.numero, a.mention, l.formation, l.date_debut, l.date_fin, l.duree, l.lieu,
+    migrations_uniques();
+    $st = db()->prepare('SELECT a.nom, a.numero, a.mention, a.annulee_le, l.valide_le, l.formation, l.date_debut, l.date_fin, l.duree, l.lieu,
                                 l.date_delivrance, l.lieu_delivrance
                          FROM attestations a JOIN lots l ON l.id = a.lot_id WHERE a.jeton = ?');
     $st->execute([$jeton]);
@@ -24,7 +25,19 @@ if (!$attestation && $jeton !== 'apercu') {
 
 page_simple('Vérification d\'attestation', function () use ($attestation, $jeton) {
     global $CONFIG; ?>
-    <?php if ($attestation): ?>
+    <?php if ($attestation && $attestation['annulee_le']): ?>
+        <div class="verif verif-ko" role="alert">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>
+            <div><strong>Attestation annulée</strong><span>L'attestation N° <?= e($attestation['numero']) ?> a été annulée par <?= e($CONFIG['organisme']) ?>
+                le <?= e(date_fr(substr($attestation['annulee_le'], 0, 10))) ?>. Elle n'est plus valable.</span></div>
+        </div>
+        <p class="verif-note">Si un nouveau document vous a été remis, scannez son propre code QR. En cas de doute, contactez l'école.</p>
+    <?php elseif ($attestation && !$attestation['valide_le']): ?>
+        <div class="verif verif-info" role="status">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8h.01M11 12h1v5h1"/><circle cx="12" cy="12" r="9"/></svg>
+            <div><strong>En attente de validation</strong><span>Ce document est un projet : il n'a pas encore été validé par la direction de <?= e($CONFIG['organisme']) ?>.</span></div>
+        </div>
+    <?php elseif ($attestation): ?>
         <div class="verif verif-ok" role="status">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
             <div><strong>Attestation authentique</strong><span>délivrée par <?= e($CONFIG['organisme']) ?></span></div>

@@ -1,6 +1,7 @@
 <?php
 require __DIR__ . '/includes/bootstrap.php';
 exiger_connexion();
+exiger_permission('formations');
 
 $pdo = db();
 

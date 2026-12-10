@@ -62,3 +62,18 @@ document.querySelectorAll('[data-afficher]').forEach(function (bouton) {
         champ.focus();
     });
 });
+
+// Listes qui s'enregistrent dès qu'on change la valeur (<select data-envoi-auto>).
+document.querySelectorAll('[data-envoi-auto]').forEach(function (champ) {
+    champ.addEventListener('change', function () {
+        if (champ.form.requestSubmit) { champ.form.requestSubmit(); } else { champ.form.submit(); }
+    });
+});
+
+// Case « tout sélectionner » : <input type="checkbox" data-tout-cocher="nom-des-cases">.
+document.querySelectorAll('[data-tout-cocher]').forEach(function (maitre) {
+    var cases = document.querySelectorAll('input[type=checkbox][name="' + maitre.dataset.toutCocher + '"]');
+    maitre.addEventListener('change', function () {
+        cases.forEach(function (c) { c.checked = maitre.checked; });
+    });
+});

@@ -21,7 +21,7 @@ for ($i = 5; $i >= 0; $i--) {
 }
 $rows = $pdo->query(
     "SELECT SUBSTR(l.date_delivrance, 1, 7) AS m, COUNT(DISTINCT l.id) AS sessions, COUNT(a.id) AS attestations
-     FROM lots l LEFT JOIN attestations a ON a.lot_id = l.id
+     FROM lots l LEFT JOIN attestations a ON a.lot_id = l.id AND a.annulee_le IS NULL
      WHERE l.date_delivrance >= '" . array_key_first($mois) . "-01'
      GROUP BY SUBSTR(l.date_delivrance, 1, 7)"
 )->fetchAll();
@@ -31,8 +31,8 @@ foreach ($rows as $r) {
     }
 }
 
-$total      = (int) $pdo->query('SELECT COUNT(*) FROM attestations')->fetchColumn();
-$cetteAnnee = (int) $pdo->query("SELECT COUNT(*) FROM attestations a JOIN lots l ON l.id = a.lot_id WHERE l.date_delivrance >= '$annee-01-01'")->fetchColumn();
+$total      = (int) $pdo->query('SELECT COUNT(*) FROM attestations WHERE annulee_le IS NULL')->fetchColumn();
+$cetteAnnee = (int) $pdo->query("SELECT COUNT(*) FROM attestations a JOIN lots l ON l.id = a.lot_id WHERE a.annulee_le IS NULL AND l.date_delivrance >= '$annee-01-01'")->fetchColumn();
 $sessions   = (int) $pdo->query('SELECT COUNT(*) FROM lots')->fetchColumn();
 $sessionsAn = (int) $pdo->query("SELECT COUNT(*) FROM lots WHERE date_delivrance >= '$annee-01-01'")->fetchColumn();
 $objectif   = max(1, (int) ($CONFIG['objectif_annuel'] ?? 200));
@@ -42,7 +42,7 @@ $objectifMois = max(1, (int) ceil($objectif / 12));
 // Mentions
 $mentions = $pdo->query(
     "SELECT COALESCE(NULLIF(TRIM(mention), ''), 'Sans mention') AS libelle, COUNT(*) AS nb
-     FROM attestations GROUP BY COALESCE(NULLIF(TRIM(mention), ''), 'Sans mention') ORDER BY nb DESC"
+     FROM attestations WHERE annulee_le IS NULL GROUP BY COALESCE(NULLIF(TRIM(mention), ''), 'Sans mention') ORDER BY nb DESC"
 )->fetchAll();
 $sansMention = 0;
 foreach ($mentions as $m) {
@@ -55,14 +55,33 @@ $pctMention = $total ? round(($total - $sansMention) / $total * 100) : 0;
 // Répartition par formation
 $parFormation = $pdo->query(
     "SELECT l.formation AS nom, COUNT(a.id) AS nb
-     FROM lots l JOIN attestations a ON a.lot_id = l.id
+     FROM lots l JOIN attestations a ON a.lot_id = l.id AND a.annulee_le IS NULL
      GROUP BY l.formation ORDER BY nb DESC LIMIT 5"
 )->fetchAll();
 
 $derniere = $pdo->query(
-    'SELECT l.*, (SELECT COUNT(*) FROM attestations a WHERE a.lot_id = l.id) AS nb FROM lots l ORDER BY l.id DESC LIMIT 1'
+    'SELECT l.*, (SELECT COUNT(*) FROM attestations a WHERE a.lot_id = l.id AND a.annulee_le IS NULL) AS nb FROM lots l ORDER BY l.id DESC LIMIT 1'
 )->fetch();
-$derniersNoms = $pdo->query('SELECT nom FROM attestations ORDER BY id DESC LIMIT 3')->fetchAll(PDO::FETCH_COLUMN);
+// Suivi des remises (lots validés seulement) et travail en attente.
+$suivi = ['a_imprimer' => 0, 'imprimee' => 0, 'remise' => 0];
+foreach ($pdo->query("SELECT a.statut, COUNT(*) AS nb FROM attestations a JOIN lots l ON l.id = a.lot_id
+                      WHERE a.annulee_le IS NULL AND l.valide_le IS NOT NULL GROUP BY a.statut") as $r) {
+    $suivi[$r['statut']] = (int) $r['nb'];
+}
+$totalSuivi = array_sum($suivi);
+$aValider = (int) $pdo->query('SELECT COUNT(*) FROM lots WHERE valide_le IS NULL')->fetchColumn();
+$sansDates = (int) $pdo->query('SELECT COUNT(*) FROM lots WHERE date_debut IS NULL')->fetchColumn();
+
+// Par partenaire
+$parPartenaire = $pdo->query(
+    "SELECT COALESCE(NULLIF(l.partenaire, ''), 'Sans partenaire') AS nom, COUNT(a.id) AS nb,
+            SUM(CASE WHEN a.statut = 'remise' THEN 1 ELSE 0 END) AS remises
+     FROM lots l JOIN attestations a ON a.lot_id = l.id AND a.annulee_le IS NULL
+     GROUP BY COALESCE(NULLIF(l.partenaire, ''), 'Sans partenaire') ORDER BY nb DESC LIMIT 6"
+)->fetchAll();
+$maxPartenaire = max(1, ...array_map(fn($p) => (int) $p['nb'], $parPartenaire ?: [['nb' => 1]]));
+
+$derniersNoms = $pdo->query('SELECT nom FROM attestations WHERE annulee_le IS NULL ORDER BY id DESC LIMIT 3')->fetchAll(PDO::FETCH_COLUMN);
 
 /** Mini-histogramme des 6 derniers mois, une seule série. */
 function mini_barres(array $mois, string $cle, string $teinte): string
@@ -102,7 +121,8 @@ function anneau(float $ratio, string $texte, string $classe): string
 
 page('Tableau de bord', 'accueil', function () use (
     $mois, $moisCourant, $moisPrecedent, $total, $cetteAnnee, $sessions, $sessionsAn, $objectif, $ceMois, $objectifMois,
-    $mentions, $pctMention, $parFormation, $derniere, $derniersNoms, $annee, $nomsMois
+    $mentions, $pctMention, $parFormation, $derniere, $derniersNoms, $annee, $nomsMois,
+    $suivi, $totalSuivi, $aValider, $sansDates, $parPartenaire, $maxPartenaire
 ) {
     $pctObjectif = min(100, round($cetteAnnee / $objectif * 100));
     $arc = M_PI * 80;                                  // demi-cercle de rayon 80
@@ -197,6 +217,53 @@ page('Tableau de bord', 'accueil', function () use (
                 <?php endforeach; ?>
                 <?php if (!$parFormation): ?><p class="sous-titre vide">Le graphique apparaîtra après la première génération.</p><?php endif; ?>
             </div>
+        </div>
+    </div>
+
+    <!-- Suivi -->
+    <div class="tdb-suivi">
+        <div class="carte-tdb">
+            <div class="entete-carte">
+                <h2>Suivi des remises</h2>
+                <span class="sous-titre"><?= $totalSuivi ?> attestation(s) validée(s)</span>
+            </div>
+            <div class="barre-empilee" role="img" aria-label="<?= $suivi['a_imprimer'] ?> à imprimer, <?= $suivi['imprimee'] ?> imprimées, <?= $suivi['remise'] ?> remises">
+                <?php foreach (['a_imprimer' => 'À imprimer', 'imprimee' => 'Imprimées', 'remise' => 'Remises'] as $cle => $lib): ?>
+                    <?php if ($suivi[$cle]): ?><span class="seg <?= $cle ?>" style="flex: <?= $suivi[$cle] ?>"></span><?php endif; ?>
+                <?php endforeach; ?>
+                <?php if (!$totalSuivi): ?><span class="seg vide" style="flex: 1"></span><?php endif; ?>
+            </div>
+            <ul class="legende-suivi">
+                <?php foreach (['a_imprimer' => 'À imprimer', 'imprimee' => 'Imprimées, pas encore remises', 'remise' => 'Remises aux apprenants'] as $cle => $lib): ?>
+                    <li><span class="puce <?= $cle ?>"></span><?= e($lib) ?><strong><?= $suivi[$cle] ?></strong></li>
+                <?php endforeach; ?>
+            </ul>
+            <?php if ($aValider || $sansDates): ?>
+                <div class="a-faire">
+                    <?php if ($aValider): ?><a href="historique.php?etat=a_valider"><strong><?= $aValider ?></strong> lot(s) à valider</a><?php endif; ?>
+                    <?php if ($sansDates): ?><a href="historique.php?etat=sans_dates"><strong><?= $sansDates ?></strong> lot(s) sans dates de formation</a><?php endif; ?>
+                </div>
+            <?php endif; ?>
+        </div>
+        <div class="carte-tdb">
+            <div class="entete-carte">
+                <h2>Par partenaire</h2>
+                <span class="sous-titre">attestations délivrées</span>
+            </div>
+            <?php if (!$parPartenaire): ?>
+                <p class="sous-titre vide">Aucune attestation pour le moment.</p>
+            <?php else: ?>
+                <ul class="barres-partenaires">
+                    <?php foreach ($parPartenaire as $p): ?>
+                        <li>
+                            <a href="historique.php?partenaire=<?= e(rawurlencode($p['nom'] === 'Sans partenaire' ? '-' : $p['nom'])) ?>"><?= e($p['nom']) ?></a>
+                            <span class="piste"><span style="width: <?= round($p['nb'] / $maxPartenaire * 100) ?>%"></span></span>
+                            <strong><?= (int) $p['nb'] ?></strong>
+                            <span class="muted"><?= (int) $p['remises'] ?> remise(s)</span>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            <?php endif; ?>
         </div>
     </div>
 

@@ -40,12 +40,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             $pdo->prepare('DELETE FROM tentatives_connexion WHERE ip = ? OR cree_le < ?')->execute([$ip, $depuis]);
             session_regenerate_id(true);
-            $_SESSION['utilisateur'] = ['id' => (int) $u['id'], 'identifiant' => $u['identifiant']];
-            rediriger('index.php');
+            if ((int) ($u['actif'] ?? 1) !== 1) {
+                $erreur = 'Ce compte est désactivé. Contactez l\'administrateur.';
+            } else {
+                $_SESSION['utilisateur'] = ['id' => (int) $u['id'], 'identifiant' => $u['identifiant'], 'role' => $u['role'] ?? 'admin'];
+                journaliser('connexion', '', $u['identifiant']);
+                rediriger('index.php');
+            }
+        } else {
+            $pdo->prepare('INSERT INTO tentatives_connexion (ip, cree_le) VALUES (?, ?)')->execute([$ip, date('Y-m-d H:i:s')]);
+            usleep(400000);
+            $erreur = 'Identifiant ou mot de passe incorrect.';
         }
-        $pdo->prepare('INSERT INTO tentatives_connexion (ip, cree_le) VALUES (?, ?)')->execute([$ip, date('Y-m-d H:i:s')]);
-        usleep(400000);
-        $erreur = 'Identifiant ou mot de passe incorrect.';
     }
 }
 

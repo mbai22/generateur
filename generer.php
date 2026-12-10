@@ -17,6 +17,7 @@ $v = [
     'formateur'       => '',
     'date_delivrance' => date('Y-m-d'),
     'lieu_delivrance' => $CONFIG['lieu_defaut'] ?? '',
+    'partenaire'      => '',
     'participants'    => '',
 ];
 // Pré-sélection depuis le catalogue : generer.php?formation=3
@@ -74,27 +75,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (!$erreurs) {
         $pdo = db();
-        $maintenant = date('Y-m-d H:i:s');
         $pdo->beginTransaction();
-        $pdo->prepare('INSERT INTO lots (modele_id, formation_id, formation, competences, date_debut, date_fin, duree, lieu,
-                       formateur, date_delivrance, lieu_delivrance, cree_par, cree_le) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)')
-            ->execute([
-                (int) $v['modele_id'], $formationId ?: null, $v['formation'], $v['competences'],
-                $v['date_debut'] ?: null, $v['date_fin'] ?: null, $v['duree'], $v['lieu'], $v['formateur'],
-                $v['date_delivrance'], $v['lieu_delivrance'], utilisateur()['identifiant'], $maintenant,
-            ]);
-        $lotId = (int) $pdo->lastInsertId();
-
-        $ins = $pdo->prepare('INSERT INTO attestations (lot_id, nom, mention, jeton, cree_le) VALUES (?,?,?,?,?)');
-        $num = $pdo->prepare('UPDATE attestations SET numero = ? WHERE id = ?');
-        foreach ($participants as [$nom, $mention]) {
-            $ins->execute([$lotId, $nom, $mention ?: null, nouveau_jeton(), $maintenant]);
-            $id = (int) $pdo->lastInsertId();
-            $num->execute([numero_attestation($id, $v['date_delivrance']), $id]);
-        }
+        $lotId = creer_lot(array_merge($v, ['formation_id' => $formationId]), $participants);
         $pdo->commit();
+        journaliser('generation', count($participants) . " attestation(s) — {$v['formation']}" . ($v['partenaire'] ? " ({$v['partenaire']})" : '') . " — lot $lotId");
 
-        flash(count($participants) . ' attestation(s) générée(s). Cliquez sur « Imprimer / PDF ».');
+        flash(count($participants) . ' attestation(s) générée(s). ' . (peut('valider') ? 'Validez le lot puis imprimez.' : 'Le lot doit être validé par le directeur avant l\'impression définitive.'));
         rediriger('lot.php?id=' . $lotId);
     }
 }
@@ -144,7 +130,11 @@ page('Générer des attestations', 'generer', function () use ($modeles, $format
                 <label>Durée <input name="duree" value="<?= e($v['duree']) ?>" placeholder="Ex. 3 mois"></label>
                 <label>Lieu de la formation <input name="lieu" value="<?= e($v['lieu']) ?>"></label>
             </div>
-            <label>Formateur / intervenant <input name="formateur" value="<?= e($v['formateur']) ?>"></label>
+            <div class="deux-col">
+                <label>Formateur / intervenant <input name="formateur" value="<?= e($v['formateur']) ?>"></label>
+                <label>Partenaire / commanditaire <input name="partenaire" value="<?= e($v['partenaire']) ?>" list="partenaires" placeholder="Ex. ONAPE, Armée de l'Air"></label>
+            </div>
+            <datalist id="partenaires"><?php foreach (partenaires_connus() as $p): ?><option value="<?= e($p) ?>"><?php endforeach; ?></datalist>
             <div class="deux-col">
                 <label>Date de délivrance * <input type="date" name="date_delivrance" value="<?= e($v['date_delivrance']) ?>" required></label>
                 <label>Fait à <input name="lieu_delivrance" value="<?= e($v['lieu_delivrance']) ?>"></label>

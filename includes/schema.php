@@ -160,13 +160,19 @@ function migrations_uniques(): void
                 $ins->execute([$nom, $duree, implode("\n", $competences), date('Y-m-d H:i:s')]);
             }
         }
-        $noter->execute(['formations-froid-plomberie', date('Y-m-d H:i:s')]);
+        noter_migration($noter, ['formations-froid-plomberie', date('Y-m-d H:i:s')]);
+    }
+
+    // Décembre 2026 : rôles, partenaires, statuts, annulation, validation, journal.
+    if (!in_array('structure-v2', $faites, true)) {
+        migrer_structure_v2();
+        noter_migration($noter, ['structure-v2', date('Y-m-d H:i:s')]);
     }
 
     // Décembre 2026 : faute de frappe dans la liste ONAPE importée (Peinture, n° 29).
     if (!in_array('correction-mahamat-ibni', $faites, true)) {
         $pdo->prepare('UPDATE attestations SET nom = ? WHERE nom = ?')->execute(['MAHAMAT IBNI MAHAMAT', 'MAHAMT IBNI MAHAMAT']);
-        $noter->execute(['correction-mahamat-ibni', date('Y-m-d H:i:s')]);
+        noter_migration($noter, ['correction-mahamat-ibni', date('Y-m-d H:i:s')]);
     }
 }
 
@@ -319,4 +325,14 @@ h1 { font-size:30pt; margin:10mm 0 8mm; color:#1a4a6b; text-transform:uppercase;
 .signature { text-align:center; min-width:70mm; }
 .numero { font-size:10pt; color:#555; }
 CSS;
+}
+
+/** Enregistre une migration faite ; une autre visite simultanée a pu l'enregistrer juste avant. */
+function noter_migration(PDOStatement $noter, array $valeurs): void
+{
+    try {
+        $noter->execute($valeurs);
+    } catch (PDOException) {
+        // déjà notée : rien à faire
+    }
 }

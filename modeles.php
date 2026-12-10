@@ -2,6 +2,7 @@
 require __DIR__ . '/includes/bootstrap.php';
 require_once __DIR__ . '/includes/schema.php';
 exiger_connexion();
+exiger_permission('modeles');
 
 $pdo = db();
 

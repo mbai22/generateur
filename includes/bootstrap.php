@@ -177,6 +177,10 @@ function exiger_connexion(): void
     migrer_modeles();
     migrer_jetons();
     migrations_uniques();
+    rafraichir_utilisateur();
+    if (role() === 'admin') {
+        sauvegarde_automatique();
+    }
 }
 
 /** Jeton aléatoire et imprévisible qui identifie une attestation dans son code QR (64 bits). */
@@ -389,4 +393,6 @@ function periode_courte(?string $debut, ?string $fin): string
 
 require_once __DIR__ . '/schema.php';
 require_once __DIR__ . '/qrcode.php';
+require_once __DIR__ . '/metier.php';
+require_once __DIR__ . '/sauvegarde.php';
 require __DIR__ . '/layout.php';

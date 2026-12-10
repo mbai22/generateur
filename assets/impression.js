@@ -25,5 +25,9 @@
                 texte.style.fontSize = taille + 'px';
             }
         });
+        // « Télécharger le PDF » : la boîte d'impression s'ouvre seule, le fichier porte déjà le bon nom.
+        if (document.body.hasAttribute('data-telecharger')) {
+            setTimeout(function () { window.print(); }, 300);
+        }
     });
 })();

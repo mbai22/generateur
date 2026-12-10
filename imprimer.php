@@ -33,7 +33,8 @@ if (isset($_GET['modele'])) {
         $lotId = (int) ($attestations[0]['lot_id'] ?? 0);
     } else {
         $lotId = (int) ($_GET['lot'] ?? 0);
-        $st = $pdo->prepare('SELECT * FROM attestations WHERE lot_id = ? ORDER BY id');
+        // Les attestations annulées ne sont jamais imprimées avec le lot.
+        $st = $pdo->prepare('SELECT * FROM attestations WHERE lot_id = ? AND annulee_le IS NULL ORDER BY id');
         $st->execute([$lotId]);
         $attestations = $st->fetchAll();
     }
@@ -56,12 +57,32 @@ if (!$modele || !$lot || !$attestations) {
     exit('Rien à imprimer.');
 }
 
+$apercu = isset($_GET['modele']);
+$vignette = isset($_GET['vignette']);
+$projet = !$apercu && !lot_valide($lot);
+$telecharger = isset($_GET['telecharger']);
+if ($telecharger) {
+    // Titre de la page = nom proposé par le navigateur pour le fichier PDF.
+    $titre = nom_fichier($lot['formation'], (string) ($lot['partenaire'] ?? ''), substr((string) $lot['date_delivrance'], 0, 4),
+                         count($attestations) === 1 ? (string) $attestations[0]['nom'] : '');
+}
+
+// Une attestation d'un lot validé ouverte pour impression passe de « à imprimer » à « imprimée ».
+if (!$apercu && !$vignette && !$projet) {
+    $ids = array_map(fn($a) => (int) $a['id'],
+        array_filter($attestations, fn($a) => ($a['statut'] ?? '') === 'a_imprimer' && empty($a['annulee_le'])));
+    if ($ids) {
+        $pdo->prepare("UPDATE attestations SET statut = 'imprimee', imprimee_le = ? WHERE id IN (" . implode(',', $ids) . ')')
+            ->execute([date('Y-m-d H:i:s')]);
+        journaliser('impression', count($ids) . " attestation(s) — {$lot['formation']}" . (!empty($lot['partenaire']) ? " ({$lot['partenaire']})" : ''));
+    }
+}
+
 foreach ($attestations as $a) {
-    $pages[] = rendre_modele($modele['html'], valeurs_attestation($lot, $a));
+    $pages[] = [rendre_modele($modele['html'], valeurs_attestation($lot, $a)), !empty($a['annulee_le'])];
 }
 
 // Vignette : première page seule, sans barre ni ombre (aperçus dans le choix du modèle).
-$vignette = isset($_GET['vignette']);
 if ($vignette) {
     $pages = array_slice($pages, 0, 1);
 }
@@ -93,6 +114,10 @@ $hauteur = $paysage ? '210mm' : '297mm';
     .page:last-child { page-break-after: auto; break-after: auto; }
     .page > img.fond { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; z-index: 0; }
     .page > .calque { position: absolute; inset: 0; z-index: 1; }
+    .filigrane { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; pointer-events: none; }
+    .filigrane span { transform: rotate(-24deg); font: 800 92pt/1 Arial, sans-serif; letter-spacing: 6mm; color: rgba(179,38,30,.16);
+                      border: 3mm solid rgba(179,38,30,.16); padding: 6mm 14mm; border-radius: 8mm; }
+    .barre .avert { background: #b45309; padding: 6px 12px; border-radius: 6px; }
     body.vignette { background: #fff; overflow: hidden; }
     body.vignette .barre { display: none; }
     body.vignette .feuilles { padding: 0; }
@@ -107,15 +132,18 @@ $hauteur = $paysage ? '210mm' : '297mm';
     <?= str_replace('</', '<\/', (string) $modele['css']) ?>
 </style>
 </head>
-<body class="<?= $vignette ? 'vignette' : '' ?>">
+<body class="<?= $vignette ? 'vignette' : '' ?>"<?= $telecharger ? ' data-telecharger' : '' ?>>
     <div class="barre">
         <span><?= count($pages) ?> attestation(s) · A4 <?= $paysage ? 'paysage' : 'portrait' ?></span>
+        <?php if ($projet): ?><span class="avert">Lot non validé : impression en PROJET</span><?php endif; ?>
+        <?php if ($telecharger): ?><span>Choisissez « Enregistrer au format PDF » comme destination.</span><?php endif; ?>
         <button type="button" id="btn-imprimer">Imprimer / Enregistrer en PDF</button>
         <button type="button" class="gris" id="btn-fermer">Fermer</button>
     </div>
     <div class="feuilles">
-        <?php foreach ($pages as $html): ?>
+        <?php foreach ($pages as [$html, $annulee]): ?>
             <div class="page">
+                <?php if ($annulee || $projet): ?><div class="filigrane"><span><?= $annulee ? 'ANNULÉE' : 'PROJET' ?></span></div><?php endif; ?>
                 <?php if ($modele['fond']): ?><img class="fond" src="<?= e($modele['fond']) ?>" alt=""><?php endif; ?>
                 <div class="calque"><?= $html ?></div>
             </div>

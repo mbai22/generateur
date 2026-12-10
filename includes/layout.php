@@ -9,6 +9,10 @@ function icone(string $nom): string
         'historique'  => '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
         'formations'  => '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/>',
         'modeles'     => '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h6"/>',
+        'importer'    => '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/>',
+        'utilisateurs' => '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.6.9 2.6 2.6 3 5.2"/>',
+        'journal'     => '<path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+        'sauvegardes' => '<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
     ];
     return '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
         . ($chemins[$nom] ?? '') . '</svg>';
@@ -64,10 +68,17 @@ function page(string $titre, string $actif, callable $contenu): void
     $menu = [
         'index.php'      => ['Tableau de bord', 'accueil'],
         'generer.php'    => ['Générer', 'generer'],
+        'import.php'     => ['Importer une liste', 'importer'],
         'historique.php' => ['Historique', 'historique'],
         'formations.php' => ['Formations', 'formations'],
         'modeles.php'    => ['Modèles', 'modeles'],
     ];
+    $menu = array_filter($menu, fn($m) => peut($m[1]));
+    $admin = array_filter([
+        'utilisateurs.php' => ['Utilisateurs', 'utilisateurs'],
+        'journal.php'      => ['Journal', 'journal'],
+        'sauvegardes.php'  => ['Sauvegardes', 'sauvegardes'],
+    ], fn($m) => peut($m[1]));
     $f = flash();
     $identifiant = utilisateur()['identifiant'] ?? '';
     ?>
@@ -85,10 +96,18 @@ function page(string $titre, string $actif, callable $contenu): void
                 <a href="<?= e($lien) ?>"<?= $cle === $actif ? ' class="actif" aria-current="page"' : '' ?>><?= icone($cle) ?><span><?= e($libelle) ?></span></a>
             <?php endforeach; ?>
         </nav>
+        <?php if ($admin): ?>
+            <div class="nav-titre" id="titre-admin">Administration</div>
+            <nav aria-labelledby="titre-admin">
+                <?php foreach ($admin as $lien => [$libelle, $cle]): ?>
+                    <a href="<?= e($lien) ?>"<?= $cle === $actif ? ' class="actif" aria-current="page"' : '' ?>><?= icone($cle) ?><span><?= e($libelle) ?></span></a>
+                <?php endforeach; ?>
+            </nav>
+        <?php endif; ?>
         <div class="nav-titre">Compte</div>
         <div class="compte">
             <span class="avatar" aria-hidden="true"><?= e(mb_strtoupper(mb_substr($identifiant, 0, 1))) ?></span>
-            <a class="compte-nom<?= $actif === 'compte' ? ' actif' : '' ?>" href="compte.php"<?= $actif === 'compte' ? ' aria-current="page"' : '' ?>><?= e($identifiant) ?><small>Mon compte</small></a>
+            <a class="compte-nom<?= $actif === 'compte' ? ' actif' : '' ?>" href="compte.php"<?= $actif === 'compte' ? ' aria-current="page"' : '' ?>><?= e($identifiant) ?><small><?= e(ROLES[role()] ?? '') ?> · Mon compte</small></a>
             <form method="post" action="logout.php" class="en-ligne">
                 <?= csrf_champ() ?>
                 <button type="submit" class="sortie" title="Se déconnecter" aria-label="Se déconnecter">⏻</button>
